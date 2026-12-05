@@ -17,6 +17,12 @@ npm run build        # build produksi ke dist/ (termasuk service worker)
 npm run preview      # menjalankan hasil build
 ```
 
+### Deploy ke GitHub Pages
+Workflow `.github/workflows/deploy-pages.yml` berjalan setiap push ke `main` (atau manual): `npm ci` → typecheck →
+unit test → build dengan `BASE_PATH=/<nama-repo>/` → publikasi `dist/` ke GitHub Pages.
+Syarat sekali saja: **Settings → Pages → Build and deployment → Source: GitHub Actions**.
+Alamat: `https://<owner>.github.io/jurnal-kaiara/`.
+
 `dist/` adalah situs statis. Hosting di layanan statis apa pun dengan **HTTPS** (wajib untuk service worker & instalasi PWA).
 Routing memakai hash (`#/…`) dan `base: './'`, sehingga dapat dipasang di sub-path (mis. GitHub Pages).
 

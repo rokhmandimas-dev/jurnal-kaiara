@@ -4,8 +4,12 @@ import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import { VitePWA } from 'vite-plugin-pwa';
 
+// GitHub Pages menyajikan aplikasi di subpath (/jurnal-kaiara/). Workflow deploy mengisi BASE_PATH;
+// build lokal memakai path relatif ('./') agar tetap bisa dibuka dari mana saja.
+const base = process.env.BASE_PATH || './';
+
 export default defineConfig({
-  base: './',
+  base,
   plugins: [
     react(),
     tailwindcss(),
@@ -18,6 +22,7 @@ export default defineConfig({
         short_name: 'Jurnal Kaiara',
         description: 'Jurnal pribadi tumbuh kembang anak. Data tersimpan hanya di perangkat.',
         lang: 'id',
+        id: './',
         start_url: './',
         scope: './',
         display: 'standalone',
