@@ -6,7 +6,8 @@ import { Button } from '../../components/ui/Button';
 import { SelectField, TextField } from '../../components/ui/Field';
 import { useToast } from '../../components/ui/Toast';
 import { db } from '../../db';
-import { downloadBlob, downloadText, stampForFile } from '../../lib/download';
+import { downloadBlob, prefersShare, stampForFile, textFile, toFile } from '../../lib/download';
+import { SaveFileDialog } from '../../components/files/SaveFilePanel';
 import { toISODate, todayISO } from '../../lib/dates';
 import { loadWhoData } from '../growth/who/zscore';
 import { growthCsv, type CsvStyle } from '../reports/csv';
@@ -33,11 +34,23 @@ export function ExportSection() {
   const [from, setFrom] = useState(toISODate(subMonths(new Date(), 1)));
   const [to, setTo] = useState(todayISO());
 
-  async function run(label: string, fn: () => Promise<void>) {
+  const [ready, setReady] = useState<File | null>(null);
+
+  /**
+   * Membuat file lalu menyimpannya:
+   * - iPhone/iPad (Web Share dengan file didukung): dialog dengan tombol "Simpan / Bagikan",
+   *   karena share() harus dipanggil langsung dari klik dan unduhan Blob URL tidak andal di PWA iOS.
+   * - Browser lain: unduhan biasa seperti sebelumnya.
+   */
+  async function run(label: string, make: () => Promise<File>) {
     setBusy(label);
     try {
-      await fn();
-      toast('File diekspor');
+      const file = await make();
+      if (prefersShare(file)) setReady(file);
+      else {
+        downloadBlob(file, file.name);
+        toast('File diekspor');
+      }
     } catch (e) {
       toast(e instanceof Error && e.message === 'Profil belum ada' ? e.message : 'Ekspor gagal. Coba lagi.', 'error');
     } finally {
@@ -68,7 +81,7 @@ export function ExportSection() {
             onClick={() =>
               run('csv', async () => {
                 const csv = growthCsv(await db.growth.toArray(), await getProfile(), await whoOrNull(), csvStyle);
-                downloadText(csv, `jurnal-kaiara-pengukuran-${stamp}.csv`, 'text/csv');
+                return textFile(csv, `jurnal-kaiara-pengukuran-${stamp}.csv`, 'text/csv');
               })
             }
           >
@@ -78,7 +91,7 @@ export function ExportSection() {
         <div className="space-y-2">
           <h3 className="font-display text-[17px] font-semibold tracking-tight">Data terstruktur (JSON)</h3>
           <p className="text-xs text-muted">Semua catatan dalam satu file JSON (tanpa foto/video). Untuk cadangan lengkap gunakan backup ZIP.</p>
-          <Button variant="secondary" icon={<FileJson size={18} />} disabled={!!busy} onClick={() => run('json', async () => downloadText(await exportJson(), `jurnal-kaiara-data-${stamp}.json`, 'application/json'))}>
+          <Button variant="secondary" icon={<FileJson size={18} />} disabled={!!busy} onClick={() => run('json', async () => textFile(await exportJson(), `jurnal-kaiara-data-${stamp}.json`, 'application/json'))}>
             Unduh JSON
           </Button>
         </div>
@@ -92,7 +105,7 @@ export function ExportSection() {
               onClick={() =>
                 run('pdf-growth', async () => {
                   const { growthReportPdf } = await import('../reports/pdf');
-                  downloadBlob(await growthReportPdf(await getProfile(), await db.growth.toArray(), await whoOrNull()), `laporan-pertumbuhan-${stamp}.pdf`);
+                  return toFile(await growthReportPdf(await getProfile(), await db.growth.toArray(), await whoOrNull()), `laporan-pertumbuhan-${stamp}.pdf`, 'application/pdf');
                 })
               }
             >
@@ -105,7 +118,7 @@ export function ExportSection() {
               onClick={() =>
                 run('pdf-health', async () => {
                   const { healthReportPdf } = await import('../reports/pdf');
-                  downloadBlob(await healthReportPdf(await getProfile(), await db.health.toArray(), await db.vaccines.toArray()), `laporan-kesehatan-${stamp}.pdf`);
+                  return toFile(await healthReportPdf(await getProfile(), await db.health.toArray(), await db.vaccines.toArray()), `laporan-kesehatan-${stamp}.pdf`, 'application/pdf');
                 })
               }
             >
@@ -136,7 +149,7 @@ export function ExportSection() {
                   documents: await db.documents.toArray(),
                   mediaKinds: new Map(media.map((m) => [m.id, m.kind])),
                 });
-                downloadBlob(blob, `ringkasan-${from}-sd-${to}.pdf`);
+                return toFile(blob, `ringkasan-${from}-sd-${to}.pdf`, 'application/pdf');
               })
             }
           >
@@ -145,6 +158,7 @@ export function ExportSection() {
           {from > to && <p className="text-xs font-semibold text-clay-600">Tanggal awal harus sebelum tanggal akhir.</p>}
         </div>
       </div>
+      {ready && <SaveFileDialog file={ready} title="Simpan file ekspor" onClose={() => setReady(null)} />}
     </Card>
   );
 }

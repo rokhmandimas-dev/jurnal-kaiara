@@ -8,18 +8,23 @@ import { SelectField } from '../../components/ui/Field';
 import { useToast } from '../../components/ui/Toast';
 import { db, describeDbError } from '../../db';
 import { SETTING_KEYS, setSetting } from '../../db/settings';
-import { downloadBlob, stampForFile } from '../../lib/download';
+import { stampForFile, toFile } from '../../lib/download';
+import { SaveFileDialog, SaveFilePanel } from '../../components/files/SaveFilePanel';
 import { formatDateTime } from '../../lib/dates';
 import { fmtBytes } from '../../lib/format';
 import { hasRoomFor } from '../../lib/storage';
 import { applyBackup, BackupError, createBackup, markBackupDone, readBackup, summarize, type RestoreMode, type ValidatedBackup } from '../backup/backup';
 
-async function exportBackup(onProgress: (s: string) => void) {
+/**
+ * Langkah 1: membuat file backup ZIP (tidak mengunduh dan tidak mengubah status backup).
+ * Langkah 2 (Simpan/Bagikan/Unduh) dan konfirmasi pengguna ada di SaveFilePanel.
+ */
+export async function buildBackupFile(onProgress: (s: string) => void): Promise<File> {
   const { blob } = await createBackup(onProgress);
-  downloadBlob(blob, `jurnal-kaiara-backup-${stampForFile()}.zip`);
-  await markBackupDone();
-  return blob.size;
+  return toFile(blob, `jurnal-kaiara-backup-${stampForFile()}.zip`, 'application/zip');
 }
+
+const CONFIRM_LABEL = 'Ya, file backup sudah tersimpan';
 
 export function BackupSection() {
   const toast = useToast();
@@ -30,12 +35,12 @@ export function BackupSection() {
   const [busy, setBusy] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const [pending, setPending] = useState<{ backup: ValidatedBackup; fileName: string; fileSize: number } | null>(null);
+  const [ready, setReady] = useState<File | null>(null);
 
   async function onExport() {
     setBusy('Menyiapkan…');
     try {
-      const size = await exportBackup(setBusy);
-      toast(`Backup dibuat (${fmtBytes(size)}). Simpan file ini di tempat aman.`);
+      setReady(await buildBackupFile(setBusy));
     } catch (e) {
       toast(e instanceof Error && /memory|allocation/i.test(e.message) ? 'Memori perangkat tidak cukup untuk membuat backup.' : describeDbError(e), 'error');
     } finally {
@@ -94,6 +99,21 @@ export function BackupSection() {
         />
       </div>
       {pending && <RestoreDialog pending={pending} onClose={() => setPending(null)} />}
+      {ready && (
+        <SaveFileDialog
+          file={ready}
+          title="Simpan file backup"
+          onClose={() => setReady(null)}
+          hint={<p className="text-xs text-muted">File backup sudah dibuat di perangkat ini. Simpan di tempat yang aman, mis. app Files, iCloud Drive, Google Drive, atau komputer.</p>}
+          confirm={{
+            label: CONFIRM_LABEL,
+            onConfirm: async () => {
+              await markBackupDone();
+              toast(`Backup tercatat (${fmtBytes(ready.size)})`);
+            },
+          }}
+        />
+      )}
     </Card>
   );
 }
@@ -106,9 +126,28 @@ function RestoreDialog({ pending, onClose }: { pending: { backup: ValidatedBacku
   const [busy, setBusy] = useState<string | null>(null);
   const { backup } = pending;
   const current = useLiveQuery(async () => {
-    const [g, m, h, v, ms, d, media] = await Promise.all([db.growth.count(), db.meals.count(), db.health.count(), db.vaccines.count(), db.milestones.count(), db.documents.count(), db.media.count()]);
-    return g + m + h + v + ms + d + media;
+    // Semua tabel catatan (termasuk tidur & BAB) agar tawaran backup pengaman tidak terlewat.
+    const counts = await Promise.all(
+      [db.growth, db.meals, db.recipes, db.health, db.vaccines, db.milestones, db.documents, db.sleep, db.stools, db.media].map((t) => t.count()),
+    );
+    return counts.reduce((a, b) => a + b, 0);
   }, []);
+
+  /** Backup pengaman data saat ini (sebelum "Ganti semua"): dibuat dulu, disimpan & dikonfirmasi pengguna, baru restore. */
+  const [safety, setSafety] = useState<File | null>(null);
+
+  async function apply() {
+    setBusy('Memulihkan data…');
+    try {
+      const res = await applyBackup(backup, mode);
+      toast(mode === 'replace' ? 'Data berhasil dipulihkan dari backup' : `Penggabungan selesai: ${res.added} ditambahkan, ${res.skipped} sudah ada (dilewati)`);
+      onClose();
+    } catch (e) {
+      toast(`Restore gagal, data lama tidak diubah. ${describeDbError(e)}`, 'error');
+    } finally {
+      setBusy(null);
+    }
+  }
 
   async function run() {
     try {
@@ -119,17 +158,16 @@ function RestoreDialog({ pending, onClose }: { pending: { backup: ValidatedBacku
       }
       if (mode === 'replace' && backupFirst && current) {
         setBusy('Membuat backup data saat ini…');
-        await exportBackup(setBusy);
+        setSafety(await buildBackupFile(setBusy));
+        setBusy(null);
+        return; // lanjut setelah pengguna menyimpan & mengonfirmasi (SaveFilePanel)
       }
-      setBusy('Memulihkan data…');
-      const res = await applyBackup(backup, mode);
-      toast(mode === 'replace' ? 'Data berhasil dipulihkan dari backup' : `Penggabungan selesai: ${res.added} ditambahkan, ${res.skipped} sudah ada (dilewati)`);
-      onClose();
     } catch (e) {
-      toast(`Restore gagal, data lama tidak diubah. ${describeDbError(e)}`, 'error');
-    } finally {
       setBusy(null);
+      toast(`Gagal menyiapkan restore. ${describeDbError(e)}`, 'error');
+      return;
     }
+    await apply();
   }
 
   return (
@@ -142,12 +180,28 @@ function RestoreDialog({ pending, onClose }: { pending: { backup: ValidatedBacku
           <Button variant="secondary" className="flex-1" onClick={onClose} disabled={!!busy}>
             Batal
           </Button>
-          <Button variant={mode === 'replace' ? 'danger' : 'primary'} className="flex-1" disabled={!understood || !!busy} onClick={run}>
+          <Button variant={mode === 'replace' ? 'danger' : 'primary'} className="flex-1" disabled={!understood || !!busy || !!safety} onClick={run}>
             {busy ?? (mode === 'replace' ? 'Ganti data' : 'Gabungkan')}
           </Button>
         </>
       }
     >
+      {safety ? (
+        <div className="space-y-3 text-sm">
+          <p className="font-semibold">Langkah 1 dari 2: simpan backup data saat ini</p>
+          <p className="text-xs text-muted">Data di perangkat ini belum diubah. Simpan file berikut dulu, lalu konfirmasi untuk melanjutkan restore.</p>
+          <SaveFilePanel
+            file={safety}
+            confirm={{
+              label: 'Sudah tersimpan — lanjutkan restore',
+              onConfirm: async () => {
+                await markBackupDone();
+                await apply();
+              },
+            }}
+          />
+        </div>
+      ) : (
       <div className="space-y-4 text-sm">
         <div className="rounded-2xl bg-forest-50 p-3">
           <p className="font-bold text-forest-700">Backup valid ✓</p>
@@ -189,7 +243,7 @@ function RestoreDialog({ pending, onClose }: { pending: { backup: ValidatedBacku
         {mode === 'replace' && current !== undefined && current > 0 && (
           <label className="flex items-start gap-2">
             <input type="checkbox" checked={backupFirst} onChange={(e) => setBackupFirst(e.target.checked)} className="mt-1 h-4 w-4 accent-primary" />
-            <span>Unduh backup data saat ini terlebih dahulu (disarankan)</span>
+            <span>Simpan backup data saat ini terlebih dahulu (disarankan)</span>
           </label>
         )}
         <label className="flex items-start gap-2 rounded-2xl border border-gold-300 bg-gold-50 p-3">
@@ -202,6 +256,7 @@ function RestoreDialog({ pending, onClose }: { pending: { backup: ValidatedBacku
           </span>
         </label>
       </div>
+      )}
     </Modal>
   );
 }

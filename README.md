@@ -104,6 +104,12 @@ Restore:
    (hanya menambah record baru, data yang ada tidak diubah), dengan opsi mengunduh backup data saat ini lebih dulu.
 3. Data ditulis dalam **satu transaksi IndexedDB** — bila gagal, database lama tetap utuh.
 
+Menyimpan file (backup & ekspor): file dibuat lebih dulu, lalu disimpan lewat tombol terpisah.
+Di iPhone/iPad tombol utamanya **Simpan / Bagikan** (Web Share API, dicek dengan `navigator.canShare({ files })`
+dan dipanggil langsung dari ketukan), dengan unduhan biasa sebagai alternatif. Browser lain memakai unduhan biasa.
+Status "Backup terakhir" hanya diperbarui setelah pengguna **mengonfirmasi** file sudah tersimpan — menutup
+lembar Bagikan atau memulai unduhan bukan bukti file tersimpan.
+
 Kompatibilitas: format backup sekarang **v2** (menambah `sleep` dan `stools`). Backup v1 tetap bisa dipulihkan —
 tabel yang belum ada di format lama dianggap kosong. Backup yang berisi lebih dari satu sesi tidur aktif ditolak, dan
 mode Gabungkan tidak menambahkan sesi aktif bila perangkat sudah punya sesi aktif.
