@@ -63,15 +63,15 @@ export default function DocumentationPage() {
       />
       <div className="space-y-4">
         {info?.supported && (
-          <div className={`rounded-2xl px-3 py-2 text-xs ${info.ratio >= STORAGE_WARN_RATIO ? 'bg-rose-100 text-rose-600' : 'bg-beige-50 text-muted'}`}>
+          <div className={`rounded-2xl px-3 py-2 text-xs ${info.ratio >= STORAGE_WARN_RATIO ? 'bg-clay-100 text-clay-600' : 'bg-sand-50 text-muted'}`}>
             <div className="flex justify-between font-semibold">
               <span>Penyimpanan browser terpakai</span>
               <span>
                 {fmtBytes(info.usage)} / {fmtBytes(info.quota)}
               </span>
             </div>
-            <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-white">
-              <div className={`h-full ${info.ratio >= STORAGE_WARN_RATIO ? 'bg-rose-500' : 'bg-sage-400'}`} style={{ width: `${Math.min(100, Math.max(1, info.ratio * 100))}%` }} />
+            <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-sand-200">
+              <div className={`h-full ${info.ratio >= STORAGE_WARN_RATIO ? 'bg-clay-500' : 'bg-forest-500'}`} style={{ width: `${Math.min(100, Math.max(1, info.ratio * 100))}%` }} />
             </div>
             {info.ratio >= STORAGE_WARN_RATIO && <p className="mt-1">Ruang hampir penuh. Buat backup dan hapus video besar yang tidak diperlukan.</p>}
           </div>
@@ -112,12 +112,12 @@ export default function DocumentationPage() {
         ) : (
           groups.map(([m, list]) => (
             <section key={m}>
-              <h2 className="mb-2 text-sm font-bold capitalize text-muted">
+              <h2 className="eyebrow mb-2.5 capitalize">
                 {formatMonthYear(`${m}-01`)} · {list.length}
               </h2>
               <div className="grid grid-cols-3 gap-1.5 sm:grid-cols-4">
                 {list.map((d) => (
-                  <MediaThumb key={d.id} id={d.mediaId} className="aspect-square w-full rounded-xl" onClick={() => setOpen(d)} />
+                  <MediaThumb key={d.id} id={d.mediaId} className="aspect-square w-full rounded-2xl" onClick={() => setOpen(d)} />
                 ))}
               </div>
             </section>

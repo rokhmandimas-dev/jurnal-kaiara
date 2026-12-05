@@ -18,6 +18,7 @@ import { buildPoints, latestWith } from '../growth/logic';
 import { useWhoData } from '../growth/useWhoData';
 import { upcomingVaccines } from '../vaccination/logic';
 import { DataSafetyBanner } from './DataSafetyBanner';
+import { Botanical } from '../../components/ui/Botanical';
 
 export default function DashboardPage() {
   const profile = useProfile();
@@ -38,7 +39,7 @@ export default function DashboardPage() {
   if (!profile) {
     return (
       <Card className="mt-6">
-        <EmptyState title="Selamat datang di Jurnal Kaiara" description="Profil anak belum ada." action={<Link className="font-semibold text-sage-600" to="/profil">Buat profil</Link>} />
+        <EmptyState title="Selamat datang di Jurnal Kaiara" description="Profil anak belum ada." action={<Link className="font-semibold text-forest-600" to="/profil">Buat profil</Link>} />
       </Card>
     );
   }
@@ -55,23 +56,37 @@ export default function DashboardPage() {
   const reactions = meals?.filter((m) => m.reaction).length ?? 0;
 
   return (
-    <div className="space-y-4 pt-4">
-      <Link to="/profil" className="card flex items-center gap-4 bg-gradient-to-br from-rose-50 to-beige-50 p-5">
-        <ProfileAvatar mediaId={profile.photoMediaId} name={profile.fullName} />
-        <div className="min-w-0">
-          <p className="text-xs font-semibold uppercase tracking-wide text-rose-500">Jurnal</p>
-          <h1 className="line-clamp-2 text-xl font-extrabold leading-tight">{profile.nickname || profile.fullName}</h1>
-          <p className="text-sm font-semibold text-ink/70">
-            {age.years} tahun {age.months} bulan {age.days} hari
-          </p>
-          <p className="text-xs text-muted">Lahir {formatDate(profile.birthDate, 'd MMMM yyyy')} · hari ke-{age.totalDays + 1}</p>
+    <div className="space-y-4 pt-5">
+      <Link to="/profil" className="card-forest relative block overflow-hidden p-6">
+        <Botanical className="absolute -right-12 -top-8 h-44 w-44 text-gold-300 opacity-35" />
+        <div aria-hidden className="absolute -bottom-16 -left-10 h-40 w-40 rounded-full bg-clay-400/20 blur-2xl" />
+        <div className="relative flex items-center gap-4">
+          <ProfileAvatar mediaId={profile.photoMediaId} name={profile.fullName} />
+          <div className="min-w-0">
+            <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-gold-300">Jurnal tumbuh kembang</p>
+            <h1 className="display mt-1 line-clamp-3 text-[22px] leading-[1.15] text-sand-50">{profile.nickname || profile.fullName}</h1>
+          </div>
+        </div>
+        <div className="relative mt-5 flex items-end justify-between gap-3 border-t border-sand-50/15 pt-4">
+          <div>
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-sand-200/80">Usia</p>
+            <p className="font-display text-xl font-semibold text-sand-50">
+              {age.years > 0 && <>{age.years}<span className="text-sm text-sand-200"> th </span></>}
+              {age.months}<span className="text-sm text-sand-200"> bln </span>
+              {age.days}<span className="text-sm text-sand-200"> hr</span>
+            </p>
+          </div>
+          <div className="text-right">
+            <span className="inline-flex rounded-full bg-gold-400 px-3 py-1 text-xs font-bold text-forest-600">Hari ke-{age.totalDays + 1}</span>
+            <p className="mt-1.5 text-[11px] text-sand-200/80">Lahir {formatDate(profile.birthDate, 'd MMMM yyyy')}</p>
+          </div>
         </div>
       </Link>
 
       <DataSafetyBanner />
 
       <Card>
-        <CardHeader title="Pengukuran terakhir" icon={<Ruler size={18} className="text-sage-500" />} to="/pertumbuhan" linkLabel="Detail" />
+        <CardHeader title="Pengukuran terakhir" icon={<Ruler size={18} />} to="/pertumbuhan" linkLabel="Detail" />
         {!weight && !length && !head && !muac ? (
           <EmptyState compact title="Belum ada pengukuran" description="Catat berat dan panjang badan di menu Pertumbuhan." />
         ) : (
@@ -86,14 +101,14 @@ export default function DashboardPage() {
 
       {wfaPoints.length > 0 && (
         <Card>
-          <CardHeader title="Berat badan menurut umur" icon={<TrendingUp size={18} className="text-sage-500" />} to="/pertumbuhan" linkLabel="Grafik" />
+          <CardHeader title="Berat badan menurut umur" icon={<TrendingUp size={18} />} to="/pertumbuhan" linkLabel="Grafik" />
           <GrowthChart compact height={180} points={wfaPoints} indicator="wfa" who={who} sex={profile.sex} xDomain={[0, Math.max(6, Math.ceil(ageM + 1))]} />
-          <p className="mt-1 text-[11px] text-muted">Garis abu-abu: median & ±2/±3 SD standar WHO 2006. Bukan alat diagnosis.</p>
+          <p className="mt-1 text-[11px] text-muted">Area hijau: rentang −2 s.d. +2 SD standar WHO 2006. Bukan alat diagnosis.</p>
         </Card>
       )}
 
       <Card>
-        <CardHeader title="Vaksinasi terdekat" icon={<Syringe size={18} className="text-sage-500" />} to="/vaksinasi" />
+        <CardHeader title="Vaksinasi terdekat" icon={<Syringe size={18} />} to="/vaksinasi" />
         {upcoming.length === 0 ? (
           <EmptyState compact title="Tidak ada jadwal mendatang" description="Tambahkan jadwal vaksinasi sesuai arahan tenaga kesehatan." />
         ) : (
@@ -101,7 +116,7 @@ export default function DashboardPage() {
             {upcoming.map((u) => {
               const days = differenceInCalendarDays(parseISO(u.date), new Date());
               return (
-                <li key={u.record.id + u.kind} className="flex items-center justify-between rounded-xl bg-sage-50 px-3 py-2">
+                <li key={u.record.id + u.kind} className="flex items-center justify-between rounded-2xl border border-sand-200 bg-sand-50 px-3.5 py-2.5">
                   <div>
                     <p className="font-semibold">
                       {u.record.name}
@@ -112,7 +127,7 @@ export default function DashboardPage() {
                       {formatDate(u.date, 'EEEE, d MMM yyyy')}
                     </p>
                   </div>
-                  <Badge className="bg-white text-sage-700">{days === 0 ? 'Hari ini' : `${days} hari lagi`}</Badge>
+                  <Badge className="bg-gold-400 text-forest-600">{days === 0 ? 'Hari ini' : `${days} hari lagi`}</Badge>
                 </li>
               );
             })}
@@ -121,7 +136,7 @@ export default function DashboardPage() {
       </Card>
 
       <Card>
-        <CardHeader title="MPASI 7 hari terakhir" icon={<Soup size={18} className="text-sage-500" />} to="/mpasi" />
+        <CardHeader title="MPASI 7 hari terakhir" icon={<Soup size={18} />} to="/mpasi" />
         {!meals?.length ? (
           <EmptyState compact title="Belum ada catatan MPASI minggu ini" />
         ) : (
@@ -129,19 +144,19 @@ export default function DashboardPage() {
             <MiniStat label="Catatan makan" value={meals.length} />
             <MiniStat label="Hari tercatat" value={mealDays} />
             <MiniStat label="Bahan berbeda" value={newFoods.size} />
-            {reactions > 0 && <p className="col-span-3 rounded-xl bg-rose-50 px-3 py-2 text-left text-xs font-semibold text-rose-600">{reactions} catatan dengan reaksi teramati — lihat detail di MPASI.</p>}
+            {reactions > 0 && <p className="col-span-3 rounded-2xl bg-clay-50 px-3 py-2 text-left text-xs font-semibold text-clay-600">{reactions} catatan dengan reaksi teramati — lihat detail di MPASI.</p>}
           </div>
         )}
       </Card>
 
       <Card>
-        <CardHeader title="Catatan kesehatan terbaru" icon={<HeartPulse size={18} className="text-sage-500" />} to="/kesehatan" />
+        <CardHeader title="Catatan kesehatan terbaru" icon={<HeartPulse size={18} />} to="/kesehatan" />
         {!health?.length ? (
           <EmptyState compact title="Belum ada catatan kesehatan" />
         ) : (
           <ul className="space-y-2">
             {health.map((h) => (
-              <li key={h.id} className="rounded-xl bg-beige-50 px-3 py-2">
+              <li key={h.id} className="rounded-2xl border-l-4 border-clay-400 bg-sand-50 px-3.5 py-2.5">
                 <p className="text-xs text-muted">{formatDate(h.date)}{h.temperatureC !== undefined && ` · ${fmtNum(h.temperatureC, 1)} °C`}</p>
                 <p className="line-clamp-2 text-sm font-semibold">{h.symptoms}</p>
               </li>
@@ -151,14 +166,15 @@ export default function DashboardPage() {
       </Card>
 
       <Card>
-        <CardHeader title="Milestone terbaru" icon={<Sparkles size={18} className="text-sage-500" />} to="/milestone" />
+        <CardHeader title="Milestone terbaru" icon={<Sparkles size={18} />} to="/milestone" />
         {!milestones?.length ? (
           <EmptyState compact title="Belum ada milestone tercatat" />
         ) : (
           <ul className="space-y-2">
             {milestones.slice(0, 3).map((m) => (
-              <li key={m.id} className="flex items-center justify-between gap-2 rounded-xl bg-rose-50 px-3 py-2">
-                <div className="min-w-0">
+              <li key={m.id} className="flex items-center justify-between gap-2 rounded-2xl bg-sand-50 px-3.5 py-2.5">
+                <span aria-hidden className="h-2 w-2 shrink-0 rounded-full bg-gold-400" />
+                <div className="min-w-0 flex-1">
                   <p className="truncate text-sm font-semibold">{m.title}</p>
                   <p className="text-xs text-muted">{milestoneCategoryLabel(m.category)}</p>
                 </div>
@@ -174,13 +190,13 @@ export default function DashboardPage() {
 
 function Stat({ label, value, unit, date, digits = 2 }: { label: string; value?: number; unit: string; date?: string; digits?: number }) {
   return (
-    <div className="rounded-2xl bg-beige-50 px-3 py-2.5">
-      <p className="text-[11px] font-semibold text-muted">{label}</p>
+    <div className="rounded-2xl border border-sand-200/70 bg-sand-50 px-3.5 py-3">
+      <p className="text-[11px] font-bold uppercase tracking-wider text-clay-600">{label}</p>
       {value === undefined ? (
         <p className="text-sm text-muted/80">Belum ada</p>
       ) : (
         <>
-          <p className="text-lg font-extrabold leading-tight">
+          <p className="mt-0.5 font-display text-2xl font-semibold leading-tight text-ink">
             {fmtNum(value, digits)} <span className="text-sm font-semibold text-muted">{unit}</span>
           </p>
           <p className="text-[11px] text-muted">{formatDate(date)}</p>
@@ -192,8 +208,8 @@ function Stat({ label, value, unit, date, digits = 2 }: { label: string; value?:
 
 function MiniStat({ label, value }: { label: string; value: number }) {
   return (
-    <div className="rounded-2xl bg-sage-50 py-2">
-      <p className="text-xl font-extrabold text-sage-700">{value}</p>
+    <div className="rounded-2xl bg-forest-50 py-3">
+      <p className="font-display text-2xl font-semibold text-forest-500">{value}</p>
       <p className="text-[11px] font-semibold text-muted">{label}</p>
     </div>
   );

@@ -1,13 +1,13 @@
 import type { FoodCategory, MilestoneCategory, VaccineStatus } from '../types';
 
 export const FOOD_CATEGORIES: { value: FoodCategory; label: string; color: string }[] = [
-  { value: 'karbohidrat', label: 'Karbohidrat', color: 'bg-beige-100 text-beige-600' },
-  { value: 'protein_hewani', label: 'Protein hewani', color: 'bg-rose-100 text-rose-600' },
-  { value: 'protein_nabati', label: 'Protein nabati', color: 'bg-sage-100 text-sage-700' },
-  { value: 'sayuran', label: 'Sayuran', color: 'bg-sage-200 text-sage-700' },
-  { value: 'buah', label: 'Buah', color: 'bg-rose-50 text-rose-500' },
-  { value: 'lemak_tambahan', label: 'Lemak tambahan', color: 'bg-beige-200 text-beige-600' },
-  { value: 'lainnya', label: 'Bahan lainnya', color: 'bg-line text-muted' },
+  { value: 'karbohidrat', label: 'Karbohidrat', color: 'bg-gold-100 text-gold-700' },
+  { value: 'protein_hewani', label: 'Protein hewani', color: 'bg-clay-100 text-clay-700' },
+  { value: 'protein_nabati', label: 'Protein nabati', color: 'bg-forest-50 text-forest-500' },
+  { value: 'sayuran', label: 'Sayuran', color: 'bg-forest-100 text-forest-600' },
+  { value: 'buah', label: 'Buah', color: 'bg-clay-50 text-clay-600' },
+  { value: 'lemak_tambahan', label: 'Lemak tambahan', color: 'bg-sand-200 text-sand-700' },
+  { value: 'lainnya', label: 'Bahan lainnya', color: 'bg-sand-100 text-sand-700' },
 ];
 
 export const foodCategoryLabel = (c: FoodCategory) =>
@@ -31,10 +31,10 @@ export const milestoneCategoryLabel = (c: MilestoneCategory) =>
   MILESTONE_CATEGORIES.find((x) => x.value === c)?.label ?? c;
 
 export const VACCINE_STATUSES: { value: VaccineStatus; label: string; color: string }[] = [
-  { value: 'belum', label: 'Belum diberikan', color: 'bg-line text-muted' },
-  { value: 'terjadwal', label: 'Terjadwal', color: 'bg-beige-100 text-beige-600' },
-  { value: 'sudah', label: 'Sudah diberikan', color: 'bg-sage-100 text-sage-700' },
-  { value: 'terlewat', label: 'Terlewat', color: 'bg-rose-100 text-rose-600' },
+  { value: 'belum', label: 'Belum diberikan', color: 'bg-sand-200/70 text-sand-700' },
+  { value: 'terjadwal', label: 'Terjadwal', color: 'bg-gold-100 text-gold-700' },
+  { value: 'sudah', label: 'Sudah diberikan', color: 'bg-forest-50 text-forest-500' },
+  { value: 'terlewat', label: 'Terlewat', color: 'bg-clay-100 text-clay-700' },
 ];
 
 /** Hanya saran nama untuk mempercepat pengetikan — BUKAN jadwal. */

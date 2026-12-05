@@ -63,7 +63,7 @@ export function DocDetail({ doc, onClose }: { doc: DocumentationItem; onClose: (
           ) : (
             <>
               <p className="text-sm">
-                <span className="chip bg-beige-100 text-beige-600">{doc.category}</span>
+                <span className="chip bg-clay-50 text-clay-700">{doc.category}</span>
                 {rec && <span className="ml-2 text-xs text-muted">{fmtBytes(rec.size)}</span>}
               </p>
               {doc.description && <p className="whitespace-pre-wrap text-sm text-ink/80">{doc.description}</p>}

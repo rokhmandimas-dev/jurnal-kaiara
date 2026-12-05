@@ -23,7 +23,7 @@ export function IngredientsEditor({
       <legend className="label">Bahan makanan</legend>
       <div className="space-y-2">
         {value.map((ing, i) => (
-          <div key={i} className="rounded-xl border border-line bg-white p-2">
+          <div key={i} className="rounded-2xl border border-sand-200 bg-sand-50 p-2.5">
             <div className="flex gap-2">
               <input
                 className="input flex-1"
@@ -38,7 +38,7 @@ export function IngredientsEditor({
                   update(i, known ? { name, category: known.category } : { name });
                 }}
               />
-              <button type="button" aria-label="Hapus bahan" className="rounded-lg px-2 text-muted hover:bg-beige-100" onClick={() => onChange(value.filter((_, j) => j !== i))}>
+              <button type="button" aria-label="Hapus bahan" className="rounded-lg px-2 text-muted hover:bg-sand-100" onClick={() => onChange(value.filter((_, j) => j !== i))}>
                 <X size={18} />
               </button>
             </div>
@@ -69,7 +69,7 @@ export function IngredientsEditor({
         <button
           type="button"
           onClick={() => onChange([...value, { name: '', category: 'karbohidrat', amount: '' }])}
-          className="flex w-full items-center justify-center gap-1 rounded-xl border-2 border-dashed border-line py-2 text-sm font-semibold text-muted hover:bg-beige-50"
+          className="flex w-full items-center justify-center gap-1 rounded-2xl border-2 border-dashed border-sand-300 py-2 text-sm font-semibold text-muted transition-colors hover:border-gold-400 hover:bg-gold-50 hover:text-ink"
         >
           <Plus size={16} /> Tambah bahan
         </button>
@@ -79,7 +79,7 @@ export function IngredientsEditor({
           <option key={s.name} value={s.name} />
         ))}
       </datalist>
-      {error && <p className="mt-1 text-xs font-semibold text-rose-600">{error}</p>}
+      {error && <p className="mt-1 text-xs font-semibold text-clay-600">{error}</p>}
     </fieldset>
   );
 }

@@ -14,7 +14,7 @@ async function render(size, file, { maskable = false } = {}) {
   const pad = maskable ? Math.round(size * 0.1) : 0;
   const inner = maskable ? svg.replace('rx="112"', 'rx="0"') : svg;
   await page.setContent(
-    `<html><body style="margin:0;background:${maskable ? '#f8f5f0' : 'transparent'}"><div style="padding:${pad}px;width:${size - 2 * pad}px;height:${size - 2 * pad}px">${inner.replace('<svg ', `<svg width="${size - 2 * pad}" height="${size - 2 * pad}" `)}</div></body></html>`,
+    `<html><body style="margin:0;background:${maskable ? '#0f3d3a' : 'transparent'}"><div style="padding:${pad}px;width:${size - 2 * pad}px;height:${size - 2 * pad}px">${inner.replace('<svg ', `<svg width="${size - 2 * pad}" height="${size - 2 * pad}" `)}</div></body></html>`,
   );
   await page.screenshot({ path: join(root, 'public/icons', file), omitBackground: !maskable });
 }

@@ -51,7 +51,7 @@ export default function VaccinationPage() {
       <div className="space-y-4">
         {items.length > 0 && (
           <div className="flex gap-1.5 overflow-x-auto pb-1">
-            <button type="button" aria-pressed={!filter} onClick={() => setFilter('')} className={`whitespace-nowrap rounded-full px-3 py-1 text-xs font-semibold ${!filter ? 'bg-ink text-white' : 'bg-beige-100 text-ink/70'}`}>
+            <button type="button" aria-pressed={!filter} onClick={() => setFilter('')} className={`pill ${!filter ? 'pill-on' : 'pill-off'}`}>
               Semua ({items.length})
             </button>
             {counts.map((c) => (
@@ -60,7 +60,7 @@ export default function VaccinationPage() {
                 type="button"
                 aria-pressed={filter === c.value}
                 onClick={() => setFilter(c.value)}
-                className={`whitespace-nowrap rounded-full px-3 py-1 text-xs font-semibold ${filter === c.value ? 'bg-ink text-white' : 'bg-beige-100 text-ink/70'}`}
+                className={`pill ${filter === c.value ? 'pill-on' : 'pill-off'}`}
               >
                 {c.label} ({c.n})
               </button>
@@ -89,7 +89,7 @@ export default function VaccinationPage() {
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
-                        <p className="font-bold">{v.name}</p>
+                        <p className="font-display text-[17px] font-semibold leading-snug">{v.name}</p>
                         <Badge className={meta.color}>
                           {s === 'sudah' && <CheckCircle2 size={12} />}
                           {meta.label}
@@ -110,11 +110,11 @@ export default function VaccinationPage() {
                     {v.givenDate && <p>Diberikan: <strong>{formatDate(v.givenDate, 'd MMMM yyyy')}</strong></p>}
                     {v.scheduledDate && s !== 'sudah' && (
                       <p className="flex items-center gap-1.5">
-                        <CalendarClock size={15} className="text-beige-600" /> Jadwal: <strong>{formatDate(v.scheduledDate, 'EEEE, d MMMM yyyy')}</strong>
+                        <CalendarClock size={15} className="text-gold-600" /> Jadwal: <strong>{formatDate(v.scheduledDate, 'EEEE, d MMMM yyyy')}</strong>
                       </p>
                     )}
                     {s === 'terlewat' && v.status === 'terjadwal' && (
-                      <p className="text-xs text-rose-600">Tanggal jadwal sudah lewat. Perbarui status atau jadwalkan ulang sesuai arahan tenaga kesehatan.</p>
+                      <p className="text-xs text-clay-600">Tanggal jadwal sudah lewat. Perbarui status atau jadwalkan ulang sesuai arahan tenaga kesehatan.</p>
                     )}
                     {v.place && (
                       <p className="flex items-center gap-1.5 text-ink/80">
@@ -126,7 +126,7 @@ export default function VaccinationPage() {
                         <UserRound size={15} /> {v.provider}
                       </p>
                     )}
-                    {v.reaction && <p className="rounded-xl bg-rose-50 px-3 py-2 text-rose-600">Reaksi: {v.reaction}</p>}
+                    {v.reaction && <p className="rounded-2xl bg-clay-50 px-3 py-2 text-clay-600">Reaksi: {v.reaction}</p>}
                     {v.nextDoseDate && <p>Dosis berikutnya: <strong>{formatDate(v.nextDoseDate, 'd MMMM yyyy')}</strong></p>}
                     {v.notes && <p className="whitespace-pre-wrap text-ink/80">{v.notes}</p>}
                     <MediaStrip ids={v.mediaIds} />

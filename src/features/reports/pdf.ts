@@ -19,9 +19,10 @@ import { computeZScores, curvePoints, type Indicator, type WhoData } from '../gr
 import { effectiveStatus } from '../vaccination/logic';
 import { ingredientHistory } from '../mpasi/logic';
 
-const INK: [number, number, number] = [59, 58, 54];
-const MUTED: [number, number, number] = [122, 118, 109];
-const ROSE: [number, number, number] = [184, 105, 108];
+// Warna mengikuti design system: Deep Forest, muted, Terracotta (clay-500).
+const INK: [number, number, number] = [15, 61, 58];
+const MUTED: [number, number, number] = [85, 102, 95];
+const ROSE: [number, number, number] = [180, 80, 59];
 const MARGIN = 14;
 
 /** Font standar PDF hanya mendukung Latin-1: ganti karakter lain. */
@@ -46,7 +47,7 @@ async function load() {
 type AutoTable = Awaited<ReturnType<typeof load>>['autoTable'];
 
 function header(doc: JsPDF, title: string, profile: ChildProfile, subtitle?: string): number {
-  doc.setFillColor(248, 245, 240);
+  doc.setFillColor(242, 230, 214);
   doc.rect(0, 0, 210, 34, 'F');
   doc.setTextColor(...ROSE);
   doc.setFont('helvetica', 'bold');
@@ -108,9 +109,9 @@ function table(doc: JsPDF, autoTable: AutoTable, y: number, head: string[], body
     head: [head.map(pdfText)],
     body: body.map((r) => r.map((c) => pdfText(String(c)))),
     margin: { left: MARGIN, right: MARGIN },
-    styles: { fontSize: 8, cellPadding: 1.6, textColor: INK, lineColor: [235, 229, 218], lineWidth: 0.1 },
-    headStyles: { fillColor: [227, 236, 225], textColor: INK, fontStyle: 'bold' },
-    alternateRowStyles: { fillColor: [252, 250, 246] },
+    styles: { fontSize: 8, cellPadding: 1.6, textColor: INK, lineColor: [232, 214, 190], lineWidth: 0.1 },
+    headStyles: { fillColor: [233, 240, 238], textColor: INK, fontStyle: 'bold' },
+    alternateRowStyles: { fillColor: [251, 247, 240] },
   });
   return ((doc as unknown as { lastAutoTable?: { finalY: number } }).lastAutoTable?.finalY ?? y) + 8;
 }
@@ -148,7 +149,7 @@ function drawChart(
   doc.setFont('helvetica', 'normal');
   doc.setFontSize(7);
   doc.setTextColor(...MUTED);
-  doc.setDrawColor(214, 207, 194);
+  doc.setDrawColor(216, 190, 155);
   doc.setLineWidth(0.2);
   const yStep = Math.max(1, Math.ceil((yMax - yMin) / 5));
   for (let v = yMin; v <= yMax; v += yStep) {
@@ -167,11 +168,11 @@ function drawChart(
     doc.setLineDashPattern([], 0);
   };
   const keys = [
-    { k: 'sd3', c: [185, 179, 168], wd: 0.25, d: [0.6, 1] },
-    { k: 'sd2', c: [154, 148, 138], wd: 0.3, d: [1.5, 1] },
-    { k: 'sd0', c: [111, 106, 97], wd: 0.5 },
-    { k: 'sd-2', c: [154, 148, 138], wd: 0.3, d: [1.5, 1] },
-    { k: 'sd-3', c: [185, 179, 168], wd: 0.25, d: [0.6, 1] },
+    { k: 'sd3', c: [188, 156, 114], wd: 0.25, d: [0.6, 1] },
+    { k: 'sd2', c: [142, 114, 80], wd: 0.3, d: [1.5, 1] },
+    { k: 'sd0', c: [63, 111, 105], wd: 0.5 },
+    { k: 'sd-2', c: [142, 114, 80], wd: 0.3, d: [1.5, 1] },
+    { k: 'sd-3', c: [188, 156, 114], wd: 0.25, d: [0.6, 1] },
   ] as const;
   for (const s of keys) {
     const pts = curves.map((c) => ({ x: c.x, y: c[s.k] }));

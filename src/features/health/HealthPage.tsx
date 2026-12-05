@@ -70,11 +70,11 @@ export default function HealthPage() {
         ) : (
           groups.map(([month, list]) => (
             <section key={month}>
-              <h2 className="mb-2 text-sm font-bold capitalize text-muted">{formatMonthYear(`${month}-01`)}</h2>
-              <ol className="relative space-y-3 border-l-2 border-sage-200 pl-4">
+              <h2 className="eyebrow mb-2.5 capitalize">{formatMonthYear(`${month}-01`)}</h2>
+              <ol className="relative space-y-3 border-l-2 border-dashed border-sand-300 pl-4">
                 {list.map((h) => (
                   <li key={h.id} className="relative">
-                    <span className="absolute -left-[23px] top-4 h-3 w-3 rounded-full border-2 border-white bg-sage-500" />
+                    <span className="absolute -left-[23px] top-4 h-3 w-3 rounded-full border-2 border-paper bg-clay-400 ring-2 ring-clay-100" />
                     <article className="card p-4">
                       <div className="flex items-start justify-between gap-2">
                         <div>
@@ -82,7 +82,7 @@ export default function HealthPage() {
                             {formatDate(h.date, 'EEEE, d MMM yyyy')}
                             {h.time && ` · ${h.time.replace(':', '.')}`}
                           </p>
-                          <p className="whitespace-pre-wrap font-bold">{h.symptoms}</p>
+                          <p className="whitespace-pre-wrap font-display text-[17px] font-semibold leading-snug">{h.symptoms}</p>
                         </div>
                         <div className="flex shrink-0">
                           <IconButton label="Edit" onClick={() => setEditing(h)}>
@@ -96,12 +96,12 @@ export default function HealthPage() {
                       <div className="mt-2 space-y-1.5 text-sm">
                         {h.temperatureC !== undefined && (
                           <p className="flex items-center gap-1.5">
-                            <Thermometer size={15} className="text-rose-400" /> Suhu {fmtNum(h.temperatureC, 1)} °C
+                            <Thermometer size={15} className="text-clay-500" /> Suhu {fmtNum(h.temperatureC, 1)} °C
                           </p>
                         )}
                         {h.medications.map((m, i) => (
                           <p key={i} className="flex items-start gap-1.5">
-                            <Pill size={15} className="mt-0.5 text-sage-500" />
+                            <Pill size={15} className="mt-0.5 text-forest-500" />
                             <span>
                               <strong>{m.name}</strong>
                               {m.dose && ` — ${m.dose}`}
@@ -110,10 +110,10 @@ export default function HealthPage() {
                           </p>
                         ))}
                         {(h.consultation || h.provider) && (
-                          <div className="flex items-start gap-1.5 rounded-xl bg-sage-50 px-3 py-2">
-                            <Stethoscope size={15} className="mt-0.5 shrink-0 text-sage-600" />
+                          <div className="flex items-start gap-1.5 rounded-2xl bg-forest-50 px-3 py-2">
+                            <Stethoscope size={15} className="mt-0.5 shrink-0 text-forest-600" />
                             <div>
-                              {h.provider && <p className="text-xs font-bold text-sage-700">{h.provider}</p>}
+                              {h.provider && <p className="text-xs font-bold text-forest-700">{h.provider}</p>}
                               {h.consultation && <p className="whitespace-pre-wrap">{h.consultation}</p>}
                             </div>
                           </div>

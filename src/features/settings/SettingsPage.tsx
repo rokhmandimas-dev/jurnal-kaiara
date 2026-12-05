@@ -19,11 +19,11 @@ export default function SettingsPage() {
         <StorageSection />
         <ExportSection />
         <Card>
-          <CardHeader title="Preferensi" icon={<SlidersHorizontal size={18} className="text-sage-500" />} />
+          <CardHeader title="Preferensi" icon={<SlidersHorizontal size={18} />} />
           <label className="flex items-start gap-3 text-sm">
             <input
               type="checkbox"
-              className="mt-1 h-4 w-4 accent-sage-500"
+              className="mt-1 h-4 w-4 accent-forest-500"
               checked={compress ?? true}
               onChange={(e) => setSetting(SETTING_KEYS.compressPhotos, e.target.checked)}
             />
@@ -36,7 +36,7 @@ export default function SettingsPage() {
           </label>
         </Card>
         <Card>
-          <CardHeader title="Tentang" icon={<Info size={18} className="text-sage-500" />} />
+          <CardHeader title="Tentang" icon={<Info size={18} />} />
           <div className="space-y-2 text-sm text-ink/80">
             <p>
               <strong>Jurnal Kaiara</strong> v{APP_VERSION} · format backup v{BACKUP_FORMAT_VERSION}

@@ -13,12 +13,12 @@ function Wrap({ label, error, hint, required, className = '', id, children }: Ba
     <div className={className}>
       <label htmlFor={id} className="label">
         {label}
-        {required && <span className="text-rose-500"> *</span>}
+        {required && <span className="text-clay-500"> *</span>}
       </label>
       {children}
       {hint && !error && <p className="mt-1 text-xs text-muted">{hint}</p>}
       {error && (
-        <p className="mt-1 text-xs font-semibold text-rose-600" role="alert">
+        <p className="mt-1 text-xs font-semibold text-clay-600" role="alert">
           {error}
         </p>
       )}
@@ -48,7 +48,7 @@ export function TextField({
       <input
         id={id}
         type={type}
-        className={`input ${base.error ? 'border-rose-300' : ''}`}
+        className={`input ${base.error ? 'border-clay-300' : ''}`}
         value={value}
         placeholder={placeholder}
         list={list}
@@ -77,7 +77,7 @@ export function DecimalField({
           type="text"
           inputMode="decimal"
           autoComplete="off"
-          className={`input ${unit ? 'pr-12' : ''} ${base.error ? 'border-rose-300' : ''}`}
+          className={`input ${unit ? 'pr-12' : ''} ${base.error ? 'border-clay-300' : ''}`}
           value={value}
           placeholder={placeholder}
           aria-invalid={!!base.error}
@@ -130,7 +130,7 @@ export function TextAreaField({
     <Wrap {...base} id={id}>
       <textarea
         id={id}
-        className={`input resize-y ${base.error ? 'border-rose-300' : ''}`}
+        className={`input resize-y ${base.error ? 'border-clay-300' : ''}`}
         rows={rows}
         value={value}
         maxLength={maxLength}
@@ -166,7 +166,7 @@ export function ChipSelect({
               aria-pressed={active}
               onClick={() => onChange(active ? '' : o)}
               className={`rounded-full border px-3 py-1.5 text-sm font-semibold transition-colors ${
-                active ? 'border-sage-500 bg-sage-500 text-white' : 'border-line bg-white text-ink/80 hover:bg-beige-50'
+                active ? 'border-gold-400 bg-gold-400 text-forest-600' : 'border-sand-200 bg-paper text-ink/80 hover:border-gold-300'
               }`}
             >
               {o}

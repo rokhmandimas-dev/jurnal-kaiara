@@ -19,7 +19,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
           <div
             key={t.id}
             className={`pointer-events-auto flex max-w-md items-start gap-2 rounded-2xl px-4 py-3 text-sm font-semibold shadow-lg ${
-              t.tone === 'error' ? 'bg-rose-600 text-white' : 'bg-ink text-white'
+              t.tone === 'error' ? 'bg-clay-500 text-white' : 'bg-forest-500 text-sand-50 [&>svg]:text-gold-400'
             }`}
           >
             {t.tone === 'error' ? <AlertTriangle size={18} className="shrink-0" /> : <CheckCircle2 size={18} className="shrink-0" />}

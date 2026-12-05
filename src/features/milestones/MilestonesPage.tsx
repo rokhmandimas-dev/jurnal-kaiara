@@ -77,15 +77,15 @@ export default function MilestonesPage() {
               <li key={m.id} className="card p-4">
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
-                    <Badge className="bg-beige-100 text-beige-600">{milestoneCategoryLabel(m.category)}</Badge>
-                    <p className="mt-1 font-bold">{m.title}</p>
+                    <Badge className="bg-clay-50 text-clay-700">{milestoneCategoryLabel(m.category)}</Badge>
+                    <p className="mt-1.5 font-display text-[17px] font-semibold leading-snug">{m.title}</p>
                     {m.achievedDate ? (
                       <p className="text-sm text-muted">
                         {formatDate(m.achievedDate, 'd MMMM yyyy')}
                         {profile && ` · usia ${formatAgeShort(profile.birthDate, m.achievedDate)}`}
                       </p>
                     ) : (
-                      <p className="flex items-center gap-1 text-sm text-beige-600">
+                      <p className="flex items-center gap-1 text-sm font-semibold text-gold-700">
                         <Hourglass size={14} /> Sedang diamati
                       </p>
                     )}
@@ -137,7 +137,7 @@ function Chip({ active, onClick, children }: { active: boolean; onClick: () => v
       type="button"
       aria-pressed={active}
       onClick={onClick}
-      className={`whitespace-nowrap rounded-full px-3 py-1 text-xs font-semibold ${active ? 'bg-ink text-white' : 'bg-beige-100 text-ink/70'}`}
+      className={`pill ${active ? 'pill-on' : 'pill-off'}`}
     >
       {children}
     </button>

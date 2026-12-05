@@ -71,9 +71,7 @@ export default function GrowthPage() {
                 type="button"
                 aria-pressed={range === r.value}
                 onClick={() => setRange(r.value)}
-                className={`rounded-full border px-3 py-1 text-sm font-semibold ${
-                  range === r.value ? 'border-sage-500 bg-sage-500 text-white' : 'border-line bg-white text-ink/70'
-                }`}
+                className={`pill text-[13px] ${range === r.value ? 'pill-on' : 'pill-off'}`}
               >
                 {r.label}
               </button>
@@ -172,15 +170,15 @@ function ChartView({
             type="button"
             aria-pressed={indicator === i.value}
             onClick={() => setIndicator(i.value)}
-            className={`rounded-lg px-2.5 py-1 text-xs font-bold ${
-              indicator === i.value ? 'bg-ink text-white' : 'bg-beige-100 text-ink/70'
+            className={`rounded-full px-3 py-1.5 text-xs font-bold transition-colors ${
+              indicator === i.value ? 'bg-forest-500 text-sand-50' : 'bg-sand-100 text-ink/70 hover:bg-sand-200'
             }`}
           >
             {i.short}
           </button>
         ))}
       </div>
-      <h2 className="text-sm font-bold">{ind.label}</h2>
+      <h2 className="font-display text-lg font-semibold tracking-tight">{ind.label}</h2>
       <p className="mb-2 text-xs text-muted">
         {profile.sex === 'female' ? 'Anak perempuan' : 'Anak laki-laki'} · satuan {ind.unit}
         {indicator === 'acfa' && ' · standar WHO mulai usia 3 bulan'}
@@ -197,7 +195,7 @@ function ChartView({
             </div>
           )}
           <details className="mt-3 text-sm">
-            <summary className="cursor-pointer font-semibold text-sage-600">Lihat data dalam tabel</summary>
+            <summary className="cursor-pointer font-semibold text-clay-600">Lihat data dalam tabel</summary>
             <table className="mt-2 w-full text-left text-xs">
               <thead className="text-muted">
                 <tr>
@@ -252,7 +250,7 @@ function HistoryView({
           <li key={m.id} className="card p-4">
             <div className="flex items-start justify-between gap-2">
               <div>
-                <p className="font-bold">{formatDate(m.date, 'd MMMM yyyy')}</p>
+                <p className="font-display text-[17px] font-semibold leading-snug">{formatDate(m.date, 'd MMMM yyyy')}</p>
                 <p className="text-xs text-muted">Usia {formatAgeShort(profile.birthDate, m.date)}</p>
               </div>
               <div className="flex">
@@ -291,9 +289,9 @@ function HistoryView({
 function Metric({ label, value, unit, diff }: { label: string; value?: number; unit: string; diff?: number }) {
   if (value === undefined) return null;
   return (
-    <div className="rounded-xl bg-beige-50 px-3 py-2">
-      <dt className="text-[11px] font-semibold text-muted">{label}</dt>
-      <dd className="font-bold">
+    <div className="rounded-2xl border border-sand-200/70 bg-sand-50 px-3 py-2">
+      <dt className="text-[10.5px] font-bold uppercase tracking-wider text-clay-600">{label}</dt>
+      <dd className="font-display text-lg font-semibold">
         {fmtNum(value, 2)} {unit}
         {diff !== undefined && diff !== 0 && <span className="ml-1 text-xs font-semibold text-muted">({fmtSigned(diff, 2)})</span>}
       </dd>

@@ -27,8 +27,8 @@ export default defineConfig({
         scope: './',
         display: 'standalone',
         orientation: 'portrait',
-        background_color: '#f8f5f0',
-        theme_color: '#f8f5f0',
+        background_color: '#f2e6d6',
+        theme_color: '#f2e6d6',
         icons: [
           { src: 'icons/icon-192.png', sizes: '192x192', type: 'image/png' },
           { src: 'icons/icon-512.png', sizes: '512x512', type: 'image/png' },
@@ -38,7 +38,7 @@ export default defineConfig({
       workbox: {
         // Hanya aset aplikasi (kode, gaya, ikon, tabel WHO) yang di-cache.
         // Data pribadi anak berada di IndexedDB dan tidak pernah melewati service worker.
-        globPatterns: ['**/*.{js,css,html,svg,png,webmanifest}'],
+        globPatterns: ['**/*.{js,css,html,svg,png,webmanifest,woff2}'],
         navigateFallback: 'index.html',
         runtimeCaching: [],
         cleanupOutdatedCaches: true,

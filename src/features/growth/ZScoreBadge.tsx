@@ -2,9 +2,9 @@ import { fmtNum } from '../../lib/format';
 import { describeZ } from './who/zscore';
 
 const TONES = {
-  ok: 'bg-sage-100 text-sage-700',
-  watch: 'bg-beige-100 text-beige-600',
-  alert: 'bg-rose-100 text-rose-600',
+  ok: 'bg-forest-50 text-forest-500',
+  watch: 'bg-gold-100 text-gold-700',
+  alert: 'bg-clay-100 text-clay-700',
 };
 
 export function ZScoreBadge({ label, z }: { label: string; z: number | null | undefined }) {
@@ -21,7 +21,7 @@ export function ZScoreDetail({ z }: { z: number | null | undefined }) {
   if (z === null || z === undefined) return <p className="text-sm text-muted">Z-score tidak tersedia untuk data ini.</p>;
   const band = describeZ(z);
   return (
-    <div className={`rounded-xl px-3 py-2 text-sm ${TONES[band.tone]}`}>
+    <div className={`rounded-2xl px-3.5 py-2.5 text-sm ${TONES[band.tone]}`}>
       <p className="font-bold">
         z-score {fmtNum(z, 2)} · {band.label}
       </p>

@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
 import {
+  Area,
   CartesianGrid,
   ComposedChart,
   Line,
@@ -19,13 +20,26 @@ export interface ChartPoint {
   z?: number | null;
 }
 
-const DATA_COLOR = '#b8696c';
+/*
+ * Warna grafik mengikuti design system (src/styles/index.css).
+ * Data anak = Terracotta gelap (clay-500, 4,7:1 di atas paper) agar paling menonjol;
+ * kurva acuan WHO memakai Deep Forest & Warm Sand yang lebih tenang.
+ */
+const DATA_COLOR = '#b4503b'; // clay-500
+const PAPER = '#fbf7f0';
+const MEDIAN_COLOR = '#3f6f69'; // forest-400
+const SD2_COLOR = '#8e7250'; // sand-500
+const SD3_COLOR = '#bc9c72'; // sand-400
+const BAND_COLOR = '#3f6f69'; // forest-400 (transparan)
+const GRID = '#e8d6be'; // sand-200
+const AXIS = '#d8be9b'; // sand-300
+const TICK = '#55665f'; // muted
 const CURVES = [
-  { key: 'sd3', name: '+3 SD', color: '#b9b3a8', dash: '2 4' },
-  { key: 'sd2', name: '+2 SD', color: '#9a948a', dash: '6 4' },
-  { key: 'sd0', name: 'Median', color: '#6f6a61', dash: undefined },
-  { key: 'sd-2', name: '−2 SD', color: '#9a948a', dash: '6 4' },
-  { key: 'sd-3', name: '−3 SD', color: '#b9b3a8', dash: '2 4' },
+  { key: 'sd3', name: '+3 SD', color: SD3_COLOR, dash: '2 4' },
+  { key: 'sd2', name: '+2 SD', color: SD2_COLOR, dash: '6 4' },
+  { key: 'sd0', name: 'Median', color: MEDIAN_COLOR, dash: undefined },
+  { key: 'sd-2', name: '−2 SD', color: SD2_COLOR, dash: '6 4' },
+  { key: 'sd-3', name: '−3 SD', color: SD3_COLOR, dash: '2 4' },
 ] as const;
 
 export function GrowthChart({
@@ -52,6 +66,8 @@ export function GrowthChart({
     () => (who ? curvePoints(who, indicator, sex, { from: xDomain[0], to: xDomain[1] }, { useHeight }) : []),
     [who, indicator, sex, xDomain, useHeight],
   );
+  // Pita −2..+2 SD hanya untuk tampilan; nilai kurva WHO tidak diubah.
+  const band = useMemo(() => curves.map((c) => ({ x: c.x, band: [c['sd-2'], c.sd2] as [number, number] })), [curves]);
   const isLength = indicator === 'wflh';
   const xLabel = isLength ? (useHeight ? 'Tinggi badan (cm)' : 'Panjang badan (cm)') : 'Usia (bulan)';
 
@@ -69,27 +85,39 @@ export function GrowthChart({
     <div role="img" aria-label={`Grafik ${ind.label}`}>
       <ResponsiveContainer width="100%" height={height}>
         <ComposedChart margin={{ top: 8, right: compact ? 8 : 44, bottom: compact ? 0 : 16, left: -8 }}>
-          <CartesianGrid stroke="#ebe5da" strokeDasharray="0" vertical={false} />
+          <CartesianGrid stroke={GRID} strokeDasharray="0" vertical={false} />
           <XAxis
             type="number"
             dataKey="x"
             domain={xDomain}
             allowDataOverflow
             tickCount={7}
-            tick={{ fontSize: 11, fill: '#7a766d' }}
+            tick={{ fontSize: 11, fill: TICK }}
             tickFormatter={(v: number) => fmtNum(v, isLength ? 0 : 1)}
-            stroke="#d6cfc2"
-            label={compact ? undefined : { value: xLabel, position: 'insideBottom', offset: -10, fontSize: 11, fill: '#7a766d' }}
+            stroke={AXIS}
+            label={compact ? undefined : { value: xLabel, position: 'insideBottom', offset: -10, fontSize: 11, fill: TICK }}
           />
           <YAxis
             type="number"
             domain={yDomain}
-            tick={{ fontSize: 11, fill: '#7a766d' }}
+            tick={{ fontSize: 11, fill: TICK }}
             tickFormatter={(v: number) => fmtNum(v, 1)}
-            stroke="#d6cfc2"
+            stroke={AXIS}
             width={44}
             unit={compact ? '' : ''}
           />
+          {band.length > 0 && (
+            <Area
+              data={band}
+              dataKey="band"
+              name="Rentang ±2 SD"
+              stroke="none"
+              fill={BAND_COLOR}
+              fillOpacity={0.14}
+              activeDot={false}
+              isAnimationActive={false}
+            />
+          )}
           {curves.length > 0 &&
             CURVES.map((c) => (
               <Line
@@ -98,7 +126,7 @@ export function GrowthChart({
                 dataKey={c.key}
                 name={c.name}
                 stroke={c.color}
-                strokeWidth={c.key === 'sd0' ? 2 : 1.5}
+                strokeWidth={c.key === 'sd0' ? 1.75 : 1.25}
                 strokeDasharray={c.dash}
                 dot={false}
                 activeDot={false}
@@ -108,7 +136,7 @@ export function GrowthChart({
                     ? undefined
                     : ({ index, x, y }: { index?: number; x?: number | string; y?: number | string }) =>
                         index === curves.length - 1 ? (
-                          <text key={c.key} x={Number(x) + 4} y={Number(y) + 3} fontSize={10} fill="#7a766d">
+                          <text key={c.key} x={Number(x) + 4} y={Number(y) + 3} fontSize={10} fill={TICK}>
                             {c.name}
                           </text>
                         ) : null
@@ -121,11 +149,11 @@ export function GrowthChart({
             name="Anak"
             stroke={DATA_COLOR}
             strokeWidth={2}
-            dot={{ r: 4, fill: DATA_COLOR, stroke: '#fffdf9', strokeWidth: 2 }}
-            activeDot={{ r: 6, fill: DATA_COLOR, stroke: '#fffdf9', strokeWidth: 2 }}
+            dot={{ r: 4, fill: DATA_COLOR, stroke: PAPER, strokeWidth: 2 }}
+            activeDot={{ r: 6, fill: DATA_COLOR, stroke: PAPER, strokeWidth: 2 }}
             isAnimationActive={false}
           />
-          <Tooltip content={(p) => <ChartTooltip {...p} unit={ind.unit} isLength={isLength} />} cursor={{ stroke: '#d6cfc2' }} />
+          <Tooltip content={(p) => <ChartTooltip {...p} unit={ind.unit} isLength={isLength} />} cursor={{ stroke: AXIS }} />
         </ComposedChart>
       </ResponsiveContainer>
       {!compact && (
@@ -139,19 +167,23 @@ export function GrowthChart({
             <>
               <li className="flex items-center gap-1.5">
                 <svg width="20" height="4" aria-hidden>
-                  <line x1="0" y1="2" x2="20" y2="2" stroke="#6f6a61" strokeWidth="2" />
+                  <line x1="0" y1="2" x2="20" y2="2" stroke={MEDIAN_COLOR} strokeWidth="2" />
                 </svg>
                 Median WHO
               </li>
               <li className="flex items-center gap-1.5">
                 <svg width="20" height="4" aria-hidden>
-                  <line x1="0" y1="2" x2="20" y2="2" stroke="#9a948a" strokeWidth="1.5" strokeDasharray="6 4" />
+                  <line x1="0" y1="2" x2="20" y2="2" stroke={SD2_COLOR} strokeWidth="1.5" strokeDasharray="6 4" />
                 </svg>
                 ±2 SD
               </li>
               <li className="flex items-center gap-1.5">
+                <span className="inline-block h-3 w-5 rounded-sm" style={{ background: BAND_COLOR, opacity: 0.22 }} />
+                Rentang −2 s.d. +2 SD
+              </li>
+              <li className="flex items-center gap-1.5">
                 <svg width="20" height="4" aria-hidden>
-                  <line x1="0" y1="2" x2="20" y2="2" stroke="#b9b3a8" strokeWidth="1.5" strokeDasharray="2 4" />
+                  <line x1="0" y1="2" x2="20" y2="2" stroke={SD3_COLOR} strokeWidth="1.5" strokeDasharray="2 4" />
                 </svg>
                 ±3 SD
               </li>
@@ -174,8 +206,8 @@ function ChartTooltip({
   const pt = child?.payload as ChartPoint | undefined;
   if (!pt || !('label' in pt)) return null;
   return (
-    <div className="rounded-xl border border-line bg-white px-3 py-2 text-xs shadow-md">
-      <p className="font-bold text-ink">{pt.label}</p>
+    <div className="rounded-2xl border border-sand-200 bg-paper px-3 py-2 text-xs shadow-lg">
+      <p className="font-bold text-clay-600">{pt.label}</p>
       <p className="text-ink/80">
         {fmtNum(pt.y, 2)} {unit} · {isLength ? `${fmtNum(pt.x, 1)} cm` : `usia ${fmtNum(pt.x, 1)} bl`}
       </p>

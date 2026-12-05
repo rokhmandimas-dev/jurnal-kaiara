@@ -63,13 +63,13 @@ export function MediaPicker({
       <div className="flex flex-wrap gap-2">
         {kept.map((id) => (
           <div key={id} className="relative">
-            <MediaThumb id={id} className="h-20 w-20 rounded-xl" />
+            <MediaThumb id={id} className="h-20 w-20 rounded-2xl" />
             <RemoveBtn onClick={() => onChange({ ...state, removed: [...state.removed, id] })} />
           </div>
         ))}
         {state.added.map((m) => (
           <div key={m.id} className="relative">
-            <MediaThumbBlob media={m} className="h-20 w-20 rounded-xl" />
+            <MediaThumbBlob media={m} className="h-20 w-20 rounded-2xl" />
             <RemoveBtn onClick={() => onChange({ ...state, added: state.added.filter((x) => x.id !== m.id) })} />
           </div>
         ))}
@@ -78,7 +78,7 @@ export function MediaPicker({
             type="button"
             disabled={busy}
             onClick={() => input.current?.click()}
-            className="flex h-20 w-20 flex-col items-center justify-center gap-1 rounded-xl border-2 border-dashed border-line text-xs font-semibold text-muted hover:bg-beige-50"
+            className="flex h-20 w-20 flex-col items-center justify-center gap-1 rounded-2xl border-2 border-dashed border-sand-300 text-xs font-semibold text-muted transition-colors hover:border-gold-400 hover:bg-gold-50 hover:text-ink"
           >
             <Camera size={20} />
             {busy ? 'Memproses…' : 'Tambah'}

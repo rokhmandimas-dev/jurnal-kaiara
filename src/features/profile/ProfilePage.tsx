@@ -1,3 +1,4 @@
+import { Botanical } from '../../components/ui/Botanical';
 import { useState } from 'react';
 import { Pencil } from 'lucide-react';
 import { PageHeader } from '../../components/layout/PageHeader';
@@ -36,11 +37,12 @@ export default function ProfilePage() {
         </Card>
       ) : (
         <div className="space-y-4">
-          <Card className="flex flex-col items-center text-center">
+          <Card className="relative flex flex-col items-center overflow-hidden text-center">
+            <Botanical className="absolute -right-8 -top-6 h-40 w-40 text-forest-500 opacity-20" />
             <ProfileAvatar mediaId={profile.photoMediaId} name={profile.nickname || profile.fullName} size="lg" />
-            <h2 className="mt-3 text-xl font-extrabold">{profile.fullName}</h2>
-            {profile.nickname && <p className="text-muted">“{profile.nickname}”</p>}
-            <p className="mt-1 text-sm font-semibold text-sage-600">{formatAge(ageParts(profile.birthDate))}</p>
+            <h2 className="display mt-3 text-2xl">{profile.fullName}</h2>
+            {profile.nickname && <p className="font-display italic text-clay-600">“{profile.nickname}”</p>}
+            <p className="mt-2 rounded-full bg-gold-100 px-3 py-1 text-sm font-semibold text-forest-600">{formatAge(ageParts(profile.birthDate))}</p>
           </Card>
           <Card>
             <dl className="divide-y divide-line">
@@ -55,7 +57,7 @@ export default function ProfilePage() {
           </Card>
           {profile.notes && (
             <Card>
-              <h3 className="mb-1 text-sm font-bold">Catatan</h3>
+              <h3 className="eyebrow mb-1.5">Catatan</h3>
               <p className="whitespace-pre-wrap text-sm text-ink/80">{profile.notes}</p>
             </Card>
           )}

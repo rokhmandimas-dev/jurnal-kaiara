@@ -59,7 +59,7 @@ export function BackupSection() {
 
   return (
     <Card>
-      <CardHeader title="Backup & restore" icon={<FileArchive size={18} className="text-sage-500" />} />
+      <CardHeader title="Backup & restore" icon={<FileArchive size={18} />} />
       <div className="space-y-3 text-sm">
         <p className="text-ink/80">
           Backup ZIP berisi seluruh data: profil, pertumbuhan, MPASI, resep, kesehatan, vaksinasi, milestone, dokumentasi,
@@ -78,8 +78,8 @@ export function BackupSection() {
           <input ref={fileRef} type="file" accept=".zip,application/zip,application/x-zip-compressed" hidden onChange={(e) => onPickRestore(e.target.files?.[0])} />
         </div>
         {busy && (
-          <p className="flex items-center gap-2 text-xs font-semibold text-sage-700" role="status">
-            <span className="h-3 w-3 animate-spin rounded-full border-2 border-sage-300 border-t-transparent" /> {busy}
+          <p className="flex items-center gap-2 text-xs font-semibold text-forest-700" role="status">
+            <span className="h-3 w-3 animate-spin rounded-full border-2 border-forest-300 border-t-transparent" /> {busy}
           </p>
         )}
         <SelectField
@@ -149,8 +149,8 @@ function RestoreDialog({ pending, onClose }: { pending: { backup: ValidatedBacku
       }
     >
       <div className="space-y-4 text-sm">
-        <div className="rounded-2xl bg-sage-50 p-3">
-          <p className="font-bold text-sage-700">Backup valid ✓</p>
+        <div className="rounded-2xl bg-forest-50 p-3">
+          <p className="font-bold text-forest-700">Backup valid ✓</p>
           <p className="text-xs text-muted">
             {pending.fileName} · {fmtBytes(pending.fileSize)} · dibuat {formatDateTime(backup.manifest.createdAt)} · format v{backup.manifest.formatVersion}
           </p>
@@ -167,15 +167,15 @@ function RestoreDialog({ pending, onClose }: { pending: { backup: ValidatedBacku
 
         <fieldset className="space-y-2">
           <legend className="label">Cara memulihkan</legend>
-          <label className={`flex gap-3 rounded-2xl border p-3 ${mode === 'replace' ? 'border-rose-300 bg-rose-50' : 'border-line'}`}>
-            <input type="radio" name="mode" checked={mode === 'replace'} onChange={() => setMode('replace')} className="mt-1 accent-rose-500" />
+          <label className={`flex gap-3 rounded-2xl border p-3 ${mode === 'replace' ? 'border-clay-400 bg-clay-50' : 'border-sand-200'}`}>
+            <input type="radio" name="mode" checked={mode === 'replace'} onChange={() => setMode('replace')} className="mt-1 accent-clay-500" />
             <span>
               <strong>Ganti semua data</strong>
               <span className="block text-xs text-muted">Seluruh data di perangkat ini dihapus dan diganti isi backup.</span>
             </span>
           </label>
-          <label className={`flex gap-3 rounded-2xl border p-3 ${mode === 'merge' ? 'border-sage-400 bg-sage-50' : 'border-line'}`}>
-            <input type="radio" name="mode" checked={mode === 'merge'} onChange={() => setMode('merge')} className="mt-1 accent-sage-500" />
+          <label className={`flex gap-3 rounded-2xl border p-3 ${mode === 'merge' ? 'border-forest-500 bg-forest-50' : 'border-sand-200'}`}>
+            <input type="radio" name="mode" checked={mode === 'merge'} onChange={() => setMode('merge')} className="mt-1 accent-forest-500" />
             <span>
               <strong>Gabungkan</strong>
               <span className="block text-xs text-muted">
@@ -188,14 +188,14 @@ function RestoreDialog({ pending, onClose }: { pending: { backup: ValidatedBacku
 
         {mode === 'replace' && current !== undefined && current > 0 && (
           <label className="flex items-start gap-2">
-            <input type="checkbox" checked={backupFirst} onChange={(e) => setBackupFirst(e.target.checked)} className="mt-1 h-4 w-4 accent-sage-500" />
+            <input type="checkbox" checked={backupFirst} onChange={(e) => setBackupFirst(e.target.checked)} className="mt-1 h-4 w-4 accent-forest-500" />
             <span>Unduh backup data saat ini terlebih dahulu (disarankan)</span>
           </label>
         )}
-        <label className="flex items-start gap-2 rounded-2xl bg-beige-50 p-3">
-          <input type="checkbox" checked={understood} onChange={(e) => setUnderstood(e.target.checked)} className="mt-1 h-4 w-4 accent-sage-500" />
+        <label className="flex items-start gap-2 rounded-2xl border border-gold-300 bg-gold-50 p-3">
+          <input type="checkbox" checked={understood} onChange={(e) => setUnderstood(e.target.checked)} className="mt-1 h-4 w-4 accent-forest-500" />
           <span className="flex gap-1.5">
-            <AlertTriangle size={16} className="mt-0.5 shrink-0 text-beige-600" />
+            <AlertTriangle size={16} className="mt-0.5 shrink-0 text-gold-600" />
             {mode === 'replace'
               ? 'Saya mengerti bahwa data saat ini akan diganti dan tidak dapat dikembalikan tanpa file backup.'
               : 'Saya mengerti bahwa catatan dari backup akan ditambahkan ke data saat ini.'}

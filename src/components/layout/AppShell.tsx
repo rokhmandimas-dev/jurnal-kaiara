@@ -11,7 +11,7 @@ export function AppShell() {
   return (
     <div className="min-h-dvh">
       <OfflineBanner />
-      <main className="mx-auto max-w-2xl px-4 pb-28">
+      <main className="mx-auto max-w-2xl px-4 pb-32">
         <Outlet />
       </main>
       <UpdatePrompt />

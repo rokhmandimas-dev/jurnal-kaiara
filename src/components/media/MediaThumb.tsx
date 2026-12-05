@@ -10,7 +10,7 @@ export function MediaThumbBlob({ media, className = '', onClick }: { media: Medi
       type={onClick ? 'button' : undefined}
       onClick={onClick}
       aria-label={onClick ? `Buka ${media.kind === 'video' ? 'video' : 'foto'}` : undefined}
-      className={`relative overflow-hidden bg-beige-100 ${className}`}
+      className={`relative overflow-hidden bg-sand-100 ${className}`}
     >
       {url && media.kind === 'image' && <img src={url} alt="" className="h-full w-full object-cover" loading="lazy" />}
       {url && media.kind === 'video' && (
@@ -27,10 +27,10 @@ export function MediaThumbBlob({ media, className = '', onClick }: { media: Medi
 
 export function MediaThumb({ id, className = '', onClick }: { id: string; className?: string; onClick?: () => void }) {
   const rec = useMediaRecord(id);
-  if (rec === undefined) return <div className={`animate-pulse bg-beige-100 ${className}`} />;
+  if (rec === undefined) return <div className={`animate-pulse bg-sand-100 ${className}`} />;
   if (rec === null) {
     return (
-      <div className={`flex items-center justify-center bg-beige-100 text-muted ${className}`}>
+      <div className={`flex items-center justify-center bg-sand-100 text-muted ${className}`}>
         <ImageOff size={18} />
       </div>
     );

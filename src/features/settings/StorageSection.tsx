@@ -18,22 +18,22 @@ export function StorageSection() {
 
   return (
     <Card>
-      <CardHeader title="Penyimpanan & privasi" icon={<HardDrive size={18} className="text-sage-500" />} />
+      <CardHeader title="Penyimpanan & privasi" icon={<HardDrive size={18} />} />
       <div className="space-y-3 text-sm">
         <p className="text-ink/80">
           Semua data (termasuk foto & video) tersimpan <strong>hanya di browser perangkat ini</strong> (IndexedDB). Tidak ada data
           yang dikirim ke server, analitik, atau layanan AI.
         </p>
         {info?.supported ? (
-          <div className={`rounded-2xl p-3 ${info.ratio >= STORAGE_WARN_RATIO ? 'bg-rose-100 text-rose-600' : 'bg-beige-50'}`}>
+          <div className={`rounded-2xl p-3 ${info.ratio >= STORAGE_WARN_RATIO ? 'bg-clay-100 text-clay-600' : 'bg-sand-50'}`}>
             <div className="flex justify-between text-xs font-semibold">
               <span>Terpakai</span>
               <span>
                 {fmtBytes(info.usage)} dari {fmtBytes(info.quota)} ({Math.round(info.ratio * 100)}%)
               </span>
             </div>
-            <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-white">
-              <div className={`h-full ${info.ratio >= STORAGE_WARN_RATIO ? 'bg-rose-500' : 'bg-sage-400'}`} style={{ width: `${Math.min(100, Math.max(1, info.ratio * 100))}%` }} />
+            <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-sand-200">
+              <div className={`h-full ${info.ratio >= STORAGE_WARN_RATIO ? 'bg-clay-500' : 'bg-forest-500'}`} style={{ width: `${Math.min(100, Math.max(1, info.ratio * 100))}%` }} />
             </div>
             <p className="mt-1 text-[11px] text-muted">Kuota ditentukan browser berdasarkan ruang kosong perangkat (perkiraan).</p>
           </div>
@@ -41,12 +41,12 @@ export function StorageSection() {
           <p className="text-xs text-muted">Browser tidak menyediakan informasi kuota penyimpanan.</p>
         )}
         {info?.persisted ? (
-          <p className="flex items-center gap-2 rounded-2xl bg-sage-50 p-3 text-sage-700">
+          <p className="flex items-center gap-2 rounded-2xl bg-forest-50 p-3 text-forest-700">
             <ShieldCheck size={18} className="shrink-0" /> Penyimpanan permanen aktif — browser tidak akan menghapus data otomatis saat ruang menipis.
           </p>
         ) : (
-          <div className="rounded-2xl bg-beige-50 p-3">
-            <p className="flex items-start gap-2 text-beige-600">
+          <div className="rounded-2xl bg-sand-50 p-3">
+            <p className="flex items-start gap-2 text-sand-600">
               <ShieldAlert size={18} className="mt-0.5 shrink-0" />
               Penyimpanan belum permanen. Browser dapat menghapus data bila ruang perangkat penuh.
             </p>
@@ -64,7 +64,7 @@ export function StorageSection() {
             </Button>
           </div>
         )}
-        <div className="rounded-2xl border border-rose-200 bg-rose-50 p-3 text-xs text-rose-600">
+        <div className="rounded-2xl border border-clay-200 bg-clay-50 p-3 text-xs text-clay-600">
           <strong>Penting:</strong> menghapus data situs/cache browser, menghapus instalasi aplikasi, atau mereset ponsel akan
           menghapus seluruh jurnal. Buat backup ZIP secara berkala dan simpan di tempat lain (mis. penyimpanan pribadi Anda).
         </div>
@@ -81,7 +81,7 @@ export function StorageSection() {
             Periksa media tak terpakai
           </Button>
           {orphans && orphans.ids.length > 0 && (
-            <div className="mt-2 flex items-center justify-between gap-2 rounded-xl bg-beige-50 p-2 text-xs">
+            <div className="mt-2 flex items-center justify-between gap-2 rounded-2xl bg-sand-50 p-2 text-xs">
               <span>
                 {orphans.ids.length} media tidak dipakai catatan mana pun ({fmtBytes(orphans.bytes)}).
               </span>

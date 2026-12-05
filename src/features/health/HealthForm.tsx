@@ -85,10 +85,10 @@ export function HealthForm({ item, onClose }: { item: HealthEntry | null; onClos
           <legend className="label">Obat / suplemen</legend>
           <div className="space-y-2">
             {meds.map((m, i) => (
-              <div key={i} className="rounded-xl border border-line bg-white p-2">
+              <div key={i} className="rounded-2xl border border-sand-200 bg-sand-50 p-2.5">
                 <div className="flex gap-2">
                   <input className="input flex-1" aria-label={`Nama obat ${i + 1}`} placeholder="Nama obat/suplemen" value={m.name} maxLength={200} onChange={(e) => setMed(i, { name: e.target.value })} />
-                  <button type="button" aria-label="Hapus obat" className="rounded-lg px-2 text-muted hover:bg-beige-100" onClick={() => set('medications')(meds.filter((_, j) => j !== i))}>
+                  <button type="button" aria-label="Hapus obat" className="rounded-lg px-2 text-muted hover:bg-sand-100" onClick={() => set('medications')(meds.filter((_, j) => j !== i))}>
                     <X size={18} />
                   </button>
                 </div>
@@ -101,11 +101,11 @@ export function HealthForm({ item, onClose }: { item: HealthEntry | null; onClos
             <button
               type="button"
               onClick={() => set('medications')([...meds, { name: '', dose: '', time: '' }])}
-              className="flex w-full items-center justify-center gap-1 rounded-xl border-2 border-dashed border-line py-2 text-sm font-semibold text-muted hover:bg-beige-50"
+              className="flex w-full items-center justify-center gap-1 rounded-2xl border-2 border-dashed border-sand-300 py-2 text-sm font-semibold text-muted transition-colors hover:border-gold-400 hover:bg-gold-50 hover:text-ink"
             >
               <Plus size={16} /> Tambah obat/suplemen
             </button>
-            {errors.medications && <p className="text-xs font-semibold text-rose-600">{errors.medications}</p>}
+            {errors.medications && <p className="text-xs font-semibold text-clay-600">{errors.medications}</p>}
           </div>
           <p className="mt-1 text-xs text-muted">Catat dosis persis seperti yang diberikan dokter/apoteker.</p>
         </fieldset>

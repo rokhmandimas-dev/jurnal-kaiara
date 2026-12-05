@@ -88,7 +88,7 @@ export default function MpasiPage() {
             <Calendar month={month} setMonth={setMonth} selected={selected} onSelect={setSelected} byDate={byDate} />
             <section>
               <div className="mb-2 flex items-center justify-between">
-                <h2 className="font-bold">{formatDateLong(selected)}</h2>
+                <h2 className="font-display text-lg font-semibold">{formatDateLong(selected)}</h2>
                 <Button variant="soft" size="sm" icon={<Plus size={16} />} onClick={() => setMealForm({ item: null })}>
                   Tambah
                 </Button>
@@ -181,7 +181,7 @@ function Calendar({
         <IconButton label="Bulan sebelumnya" onClick={() => setMonth(addMonths(month, -1))}>
           <ChevronLeft size={20} />
         </IconButton>
-        <h2 className="font-bold capitalize">{format(month, 'MMMM yyyy', { locale: localeId })}</h2>
+        <h2 className="font-display text-lg font-semibold capitalize">{format(month, 'MMMM yyyy', { locale: localeId })}</h2>
         <IconButton label="Bulan berikutnya" onClick={() => setMonth(addMonths(month, 1))}>
           <ChevronRight size={20} />
         </IconButton>
@@ -205,14 +205,14 @@ function Calendar({
               onClick={() => onSelect(iso)}
               aria-pressed={isSel}
               aria-label={`${formatDate(iso, 'd MMMM yyyy')}${list ? `, ${list.length} catatan` : ''}`}
-              className={`flex aspect-square flex-col items-center justify-center rounded-xl text-sm transition-colors ${
-                isSel ? 'bg-sage-500 font-bold text-white' : iso === today ? 'bg-sage-100 font-bold' : 'hover:bg-beige-50'
+              className={`flex aspect-square flex-col items-center justify-center rounded-2xl text-sm transition-colors ${
+                isSel ? 'bg-forest-500 font-bold text-sand-50' : iso === today ? 'bg-gold-100 font-bold ring-1 ring-gold-400' : 'hover:bg-sand-100'
               } ${inMonth ? '' : 'opacity-35'}`}
             >
               {d.getDate()}
               <span className="mt-0.5 flex h-1.5 gap-0.5">
-                {list && <span className={`h-1.5 w-1.5 rounded-full ${isSel ? 'bg-white' : 'bg-sage-500'}`} />}
-                {hasReaction && <span className={`h-1.5 w-1.5 rounded-full ${isSel ? 'bg-rose-200' : 'bg-rose-500'}`} />}
+                {list && <span className={`h-1.5 w-1.5 rounded-full ${isSel ? 'bg-gold-400' : 'bg-forest-500'}`} />}
+                {hasReaction && <span className={`h-1.5 w-1.5 rounded-full ${isSel ? 'bg-clay-300' : 'bg-clay-400'}`} />}
               </span>
             </button>
           );
@@ -220,10 +220,10 @@ function Calendar({
       </div>
       <p className="mt-2 flex items-center gap-3 text-[11px] text-muted">
         <span className="flex items-center gap-1">
-          <span className="h-1.5 w-1.5 rounded-full bg-sage-500" /> Ada catatan
+          <span className="h-1.5 w-1.5 rounded-full bg-forest-500" /> Ada catatan
         </span>
         <span className="flex items-center gap-1">
-          <span className="h-1.5 w-1.5 rounded-full bg-rose-500" /> Ada reaksi teramati
+          <span className="h-1.5 w-1.5 rounded-full bg-clay-500" /> Ada reaksi teramati
         </span>
       </p>
     </Card>
@@ -239,7 +239,7 @@ function MealCard({ meal: m, onEdit, onDelete }: { meal: MealEntry; onEdit: () =
             <Clock size={12} /> {m.mealType}
             {m.time && ` · ${m.time.replace(':', '.')}`}
           </p>
-          <p className="font-bold">{m.menu}</p>
+          <p className="font-display text-[17px] font-semibold leading-snug">{m.menu}</p>
         </div>
         <div className="flex shrink-0">
           <IconButton label="Edit" onClick={onEdit}>
@@ -267,7 +267,7 @@ function MealCard({ meal: m, onEdit, onDelete }: { meal: MealEntry; onEdit: () =
         {m.amountEaten && <Info label="Dihabiskan" value={m.amountEaten} />}
       </dl>
       {m.reaction && (
-        <p className="mt-2 flex gap-1.5 rounded-xl bg-rose-50 px-3 py-2 text-sm text-rose-600">
+        <p className="mt-2 flex gap-1.5 rounded-2xl bg-clay-50 px-3 py-2 text-sm text-clay-600">
           <AlertTriangle size={16} className="mt-0.5 shrink-0" />
           <span>
             <strong>Reaksi teramati:</strong> {m.reaction}
@@ -328,7 +328,7 @@ function IngredientView({ meals }: { meals: MealEntry[] }) {
               </p>
             </div>
             {h.reactionDates.length > 0 && (
-              <Badge className="bg-rose-100 text-rose-600">
+              <Badge className="bg-clay-100 text-clay-600">
                 <AlertTriangle size={12} /> reaksi {h.reactionDates.length}×
               </Badge>
             )}
@@ -348,7 +348,7 @@ function FilterChip({ active, onClick, children }: { active: boolean; onClick: (
       type="button"
       aria-pressed={active}
       onClick={onClick}
-      className={`whitespace-nowrap rounded-full px-3 py-1 text-xs font-semibold ${active ? 'bg-ink text-white' : 'bg-beige-100 text-ink/70'}`}
+      className={`pill ${active ? 'pill-on' : 'pill-off'}`}
     >
       {children}
     </button>
@@ -381,7 +381,7 @@ function RecipeList({
           <details>
             <summary className="flex cursor-pointer list-none items-center justify-between gap-2">
               <div>
-                <p className="font-bold">{r.name}</p>
+                <p className="font-display text-[17px] font-semibold leading-snug">{r.name}</p>
                 <p className="text-xs text-muted">{r.ingredients.length} bahan · ketuk untuk detail</p>
               </div>
               <ChevronRight size={18} className="text-muted" />
@@ -389,7 +389,7 @@ function RecipeList({
             <div className="mt-3 space-y-3 text-sm">
               {r.ingredients.length > 0 && (
                 <div>
-                  <h3 className="mb-1 font-bold">Bahan</h3>
+                  <h3 className="eyebrow mb-1.5">Bahan</h3>
                   <ul className="list-disc space-y-0.5 pl-5">
                     {r.ingredients.map((i, k) => (
                       <li key={k}>
@@ -402,13 +402,13 @@ function RecipeList({
               )}
               {r.steps && (
                 <div>
-                  <h3 className="mb-1 font-bold">Cara memasak</h3>
+                  <h3 className="eyebrow mb-1.5">Cara memasak</h3>
                   <p className="whitespace-pre-wrap text-ink/80">{r.steps}</p>
                 </div>
               )}
               {r.storage && (
                 <div>
-                  <h3 className="mb-1 font-bold">Penyimpanan</h3>
+                  <h3 className="eyebrow mb-1.5">Penyimpanan</h3>
                   <p className="whitespace-pre-wrap text-ink/80">{r.storage}</p>
                 </div>
               )}

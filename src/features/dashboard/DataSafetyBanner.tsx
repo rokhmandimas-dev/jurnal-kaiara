@@ -27,7 +27,7 @@ export function DataSafetyBanner() {
   return (
     <div className="space-y-2">
       {lowStorage && info && (
-        <Link to="/pengaturan" className="flex items-start gap-3 rounded-2xl bg-rose-100 p-3 text-sm text-rose-600">
+        <Link to="/pengaturan" className="flex items-start gap-3 rounded-2xl border border-clay-200 bg-clay-50 p-3.5 text-sm text-clay-700">
           <HardDrive size={20} className="mt-0.5 shrink-0" />
           <span>
             <strong>Ruang penyimpanan hampir penuh</strong> ({fmtBytes(info.usage)} dari {fmtBytes(info.quota)}). Buat backup dan
@@ -36,8 +36,8 @@ export function DataSafetyBanner() {
         </Link>
       )}
       {needBackup && (
-        <Link to="/pengaturan" className="flex items-start gap-3 rounded-2xl bg-beige-100 p-3 text-sm text-beige-600">
-          <ShieldAlert size={20} className="mt-0.5 shrink-0" />
+        <Link to="/pengaturan" className="flex items-start gap-3 rounded-2xl border border-gold-300 bg-gold-50 p-3.5 text-sm text-forest-600">
+          <ShieldAlert size={20} className="mt-0.5 shrink-0 text-gold-600" />
           <span>
             <strong>{since === null ? 'Belum pernah backup.' : `Backup terakhir ${since} hari lalu.`}</strong> Data hanya tersimpan di
             perangkat ini dan bisa hilang jika data browser dihapus. Ketuk untuk membuat backup.

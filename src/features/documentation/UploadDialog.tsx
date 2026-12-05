@@ -87,7 +87,7 @@ export function UploadDialog({ files, onClose }: { files: File[]; onClose: () =>
           <>
             <div className="grid grid-cols-4 gap-2">
               {prepared.map((p) => (
-                <MediaThumbBlob key={p.media.id} media={p.media} className="aspect-square rounded-xl" />
+                <MediaThumbBlob key={p.media.id} media={p.media} className="aspect-square rounded-2xl" />
               ))}
             </div>
             <p className="text-xs text-muted">
@@ -96,7 +96,7 @@ export function UploadDialog({ files, onClose }: { files: File[]; onClose: () =>
           </>
         )}
         <label className="flex items-center gap-2 text-sm font-semibold">
-          <input type="checkbox" checked={useFileDate} onChange={(e) => setUseFileDate(e.target.checked)} className="h-4 w-4 accent-sage-500" />
+          <input type="checkbox" checked={useFileDate} onChange={(e) => setUseFileDate(e.target.checked)} className="h-4 w-4 accent-forest-500" />
           Pakai tanggal dari file
         </label>
         {!useFileDate && <TextField label="Tanggal dokumentasi" type="date" required value={date} onChange={setDate} />}

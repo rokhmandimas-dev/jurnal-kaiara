@@ -48,10 +48,10 @@ export function ExportSection() {
   const stamp = stampForFile();
   return (
     <Card>
-      <CardHeader title="Ekspor laporan" icon={<FileDown size={18} className="text-sage-500" />} />
+      <CardHeader title="Ekspor laporan" icon={<FileDown size={18} />} />
       <div className="space-y-4 text-sm">
         <div className="space-y-2">
-          <h3 className="font-bold">Data pengukuran (CSV)</h3>
+          <h3 className="font-display text-[17px] font-semibold tracking-tight">Data pengukuran (CSV)</h3>
           <SelectField
             label="Format CSV"
             value={csvStyle}
@@ -76,14 +76,14 @@ export function ExportSection() {
           </Button>
         </div>
         <div className="space-y-2">
-          <h3 className="font-bold">Data terstruktur (JSON)</h3>
+          <h3 className="font-display text-[17px] font-semibold tracking-tight">Data terstruktur (JSON)</h3>
           <p className="text-xs text-muted">Semua catatan dalam satu file JSON (tanpa foto/video). Untuk cadangan lengkap gunakan backup ZIP.</p>
           <Button variant="secondary" icon={<FileJson size={18} />} disabled={!!busy} onClick={() => run('json', async () => downloadText(await exportJson(), `jurnal-kaiara-data-${stamp}.json`, 'application/json'))}>
             Unduh JSON
           </Button>
         </div>
         <div className="space-y-2">
-          <h3 className="font-bold">Laporan PDF</h3>
+          <h3 className="font-display text-[17px] font-semibold tracking-tight">Laporan PDF</h3>
           <div className="flex flex-wrap gap-2">
             <Button
               variant="secondary"
@@ -114,7 +114,7 @@ export function ExportSection() {
           </div>
         </div>
         <div className="space-y-2">
-          <h3 className="font-bold">Ringkasan perkembangan per periode (PDF)</h3>
+          <h3 className="font-display text-[17px] font-semibold tracking-tight">Ringkasan perkembangan per periode (PDF)</h3>
           <div className="grid grid-cols-2 gap-3">
             <TextField label="Dari" type="date" value={from} onChange={setFrom} />
             <TextField label="Sampai" type="date" value={to} onChange={setTo} />
@@ -142,7 +142,7 @@ export function ExportSection() {
           >
             {busy === 'pdf-period' ? 'Membuat…' : 'Unduh ringkasan'}
           </Button>
-          {from > to && <p className="text-xs font-semibold text-rose-600">Tanggal awal harus sebelum tanggal akhir.</p>}
+          {from > to && <p className="text-xs font-semibold text-clay-600">Tanggal awal harus sebelum tanggal akhir.</p>}
         </div>
       </div>
     </Card>
