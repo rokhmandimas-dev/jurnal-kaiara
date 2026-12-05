@@ -6,7 +6,7 @@ coverage
 .DS_Store
 # Jangan pernah commit data pribadi/backup anak
 *.zip
-backup/
-backups/
+/backup/
+/backups/
 test-results/
 playwright-report/
