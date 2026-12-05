@@ -11,6 +11,7 @@ import {
 } from 'recharts';
 import type { Sex } from '../../types';
 import { fmtNum } from '../../lib/format';
+import { useTheme } from '../../hooks/useTheme';
 import { curvePoints, INDICATORS, type Indicator, type WhoData } from './who/zscore';
 
 export interface ChartPoint {
@@ -21,25 +22,26 @@ export interface ChartPoint {
 }
 
 /*
- * Warna grafik mengikuti design system (src/styles/index.css).
- * Data anak = Terracotta gelap (clay-500, 4,7:1 di atas paper) agar paling menonjol;
- * kurva acuan WHO memakai Deep Forest & Warm Sand yang lebih tenang.
+ * Warna grafik mengikuti design system (src/styles/index.css), terang & gelap.
+ * Data anak = Terracotta (paling menonjol); kurva acuan WHO memakai Deep Forest & Warm Sand.
+ * Terang: clay-500 #B4503B di paper = 4,7:1. Gelap: #F0A08C di paper gelap = 6,7:1.
  */
-const DATA_COLOR = '#b4503b'; // clay-500
-const PAPER = '#fbf7f0';
-const MEDIAN_COLOR = '#3f6f69'; // forest-400
-const SD2_COLOR = '#8e7250'; // sand-500
-const SD3_COLOR = '#bc9c72'; // sand-400
-const BAND_COLOR = '#3f6f69'; // forest-400 (transparan)
-const GRID = '#e8d6be'; // sand-200
-const AXIS = '#d8be9b'; // sand-300
-const TICK = '#55665f'; // muted
-const CURVES = [
-  { key: 'sd3', name: '+3 SD', color: SD3_COLOR, dash: '2 4' },
-  { key: 'sd2', name: '+2 SD', color: SD2_COLOR, dash: '6 4' },
-  { key: 'sd0', name: 'Median', color: MEDIAN_COLOR, dash: undefined },
-  { key: 'sd-2', name: '−2 SD', color: SD2_COLOR, dash: '6 4' },
-  { key: 'sd-3', name: '−3 SD', color: SD3_COLOR, dash: '2 4' },
+const PALETTES = {
+  light: {
+    data: '#b4503b', paper: '#fbf7f0', median: '#3f6f69', sd2: '#8e7250', sd3: '#bc9c72',
+    band: '#3f6f69', bandOpacity: 0.14, grid: '#e8d6be', axis: '#d8be9b', tick: '#55665f',
+  },
+  dark: {
+    data: '#f0a08c', paper: '#12332f', median: '#8db3ac', sd2: '#b9a68a', sd3: '#7f8f85',
+    band: '#8db3ac', bandOpacity: 0.12, grid: '#244743', axis: '#3b5d58', tick: '#a9bab3',
+  },
+} as const;
+const CURVE_DEFS = [
+  { key: 'sd3', name: '+3 SD', tone: 'sd3', dash: '2 4' },
+  { key: 'sd2', name: '+2 SD', tone: 'sd2', dash: '6 4' },
+  { key: 'sd0', name: 'Median', tone: 'median', dash: undefined },
+  { key: 'sd-2', name: '−2 SD', tone: 'sd2', dash: '6 4' },
+  { key: 'sd-3', name: '−3 SD', tone: 'sd3', dash: '2 4' },
 ] as const;
 
 export function GrowthChart({
@@ -62,6 +64,16 @@ export function GrowthChart({
   compact?: boolean;
 }) {
   const ind = INDICATORS.find((i) => i.value === indicator)!;
+  const C = PALETTES[useTheme().resolved];
+  const DATA_COLOR = C.data;
+  const PAPER = C.paper;
+  const GRID = C.grid;
+  const AXIS = C.axis;
+  const TICK = C.tick;
+  const MEDIAN_COLOR = C.median;
+  const SD2_COLOR = C.sd2;
+  const SD3_COLOR = C.sd3;
+  const BAND_COLOR = C.band;
   const curves = useMemo(
     () => (who ? curvePoints(who, indicator, sex, { from: xDomain[0], to: xDomain[1] }, { useHeight }) : []),
     [who, indicator, sex, xDomain, useHeight],
@@ -113,19 +125,19 @@ export function GrowthChart({
               name="Rentang ±2 SD"
               stroke="none"
               fill={BAND_COLOR}
-              fillOpacity={0.14}
+              fillOpacity={C.bandOpacity}
               activeDot={false}
               isAnimationActive={false}
             />
           )}
           {curves.length > 0 &&
-            CURVES.map((c) => (
+            CURVE_DEFS.map((c) => (
               <Line
                 key={c.key}
                 data={curves}
                 dataKey={c.key}
                 name={c.name}
-                stroke={c.color}
+                stroke={C[c.tone]}
                 strokeWidth={c.key === 'sd0' ? 1.75 : 1.25}
                 strokeDasharray={c.dash}
                 dot={false}

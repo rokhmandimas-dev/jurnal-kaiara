@@ -166,7 +166,7 @@ export function ChipSelect({
               aria-pressed={active}
               onClick={() => onChange(active ? '' : o)}
               className={`rounded-full border px-3 py-1.5 text-sm font-semibold transition-colors ${
-                active ? 'border-gold-400 bg-gold-400 text-forest-600' : 'border-sand-200 bg-paper text-ink/80 hover:border-gold-300'
+                active ? 'border-gold-400 bg-gold-400 text-on-gold' : 'border-sand-200 bg-paper text-ink/80 hover:border-gold-300'
               }`}
             >
               {o}

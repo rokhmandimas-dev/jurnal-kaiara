@@ -16,7 +16,7 @@ export function MediaThumbBlob({ media, className = '', onClick }: { media: Medi
       {url && media.kind === 'video' && (
         <>
           <video src={url} className="h-full w-full object-cover" muted playsInline preload="metadata" />
-          <span className="absolute bottom-1 left-1 rounded-full bg-ink/60 p-1 text-white">
+          <span className="absolute bottom-1 left-1 rounded-full bg-black/55 p-1 text-white">
             <Film size={12} />
           </span>
         </>

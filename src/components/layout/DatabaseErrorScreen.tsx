@@ -11,7 +11,7 @@ export function DatabaseErrorScreen({ message }: { message: string }) {
       <p className="mt-4 text-xs text-muted">
         Data Anda tidak dihapus. Jangan hapus data situs/browser sebelum memastikan Anda memiliki file backup.
       </p>
-      <button type="button" className="mt-6 rounded-full bg-forest-500 px-5 py-2.5 font-semibold text-sand-50" onClick={() => location.reload()}>
+      <button type="button" className="mt-6 rounded-full bg-primary px-5 py-2.5 font-semibold text-on-primary" onClick={() => location.reload()}>
         Coba lagi
       </button>
     </div>

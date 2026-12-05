@@ -33,7 +33,7 @@ export function StorageSection() {
               </span>
             </div>
             <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-sand-200">
-              <div className={`h-full ${info.ratio >= STORAGE_WARN_RATIO ? 'bg-clay-500' : 'bg-forest-500'}`} style={{ width: `${Math.min(100, Math.max(1, info.ratio * 100))}%` }} />
+              <div className={`h-full ${info.ratio >= STORAGE_WARN_RATIO ? 'bg-danger' : 'bg-forest-400'}`} style={{ width: `${Math.min(100, Math.max(1, info.ratio * 100))}%` }} />
             </div>
             <p className="mt-1 text-[11px] text-muted">Kuota ditentukan browser berdasarkan ruang kosong perangkat (perkiraan).</p>
           </div>

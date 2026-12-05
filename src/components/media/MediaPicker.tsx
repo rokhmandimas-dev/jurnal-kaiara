@@ -103,7 +103,7 @@ function RemoveBtn({ onClick }: { onClick: () => void }) {
       type="button"
       aria-label="Hapus media"
       onClick={onClick}
-      className="absolute -right-1.5 -top-1.5 rounded-full bg-ink p-1 text-white shadow"
+      className="absolute -right-1.5 -top-1.5 rounded-full bg-strong p-1 text-on-strong shadow"
     >
       <X size={12} />
     </button>

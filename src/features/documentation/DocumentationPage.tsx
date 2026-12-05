@@ -71,7 +71,7 @@ export default function DocumentationPage() {
               </span>
             </div>
             <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-sand-200">
-              <div className={`h-full ${info.ratio >= STORAGE_WARN_RATIO ? 'bg-clay-500' : 'bg-forest-500'}`} style={{ width: `${Math.min(100, Math.max(1, info.ratio * 100))}%` }} />
+              <div className={`h-full ${info.ratio >= STORAGE_WARN_RATIO ? 'bg-danger' : 'bg-forest-400'}`} style={{ width: `${Math.min(100, Math.max(1, info.ratio * 100))}%` }} />
             </div>
             {info.ratio >= STORAGE_WARN_RATIO && <p className="mt-1">Ruang hampir penuh. Buat backup dan hapus video besar yang tidak diperlukan.</p>}
           </div>

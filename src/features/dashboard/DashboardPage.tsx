@@ -64,21 +64,21 @@ export default function DashboardPage() {
           <ProfileAvatar mediaId={profile.photoMediaId} name={profile.fullName} />
           <div className="min-w-0">
             <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-gold-300">Jurnal tumbuh kembang</p>
-            <h1 className="display mt-1 line-clamp-3 text-[22px] leading-[1.15] text-sand-50">{profile.nickname || profile.fullName}</h1>
+            <h1 className="display mt-1 line-clamp-3 text-[22px] leading-[1.15] text-on-strong">{profile.nickname || profile.fullName}</h1>
           </div>
         </div>
-        <div className="relative mt-5 flex items-end justify-between gap-3 border-t border-sand-50/15 pt-4">
+        <div className="relative mt-5 flex items-end justify-between gap-3 border-t border-white/15 pt-4">
           <div>
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-sand-200/80">Usia</p>
-            <p className="font-display text-xl font-semibold text-sand-50">
-              {age.years > 0 && <>{age.years}<span className="text-sm text-sand-200"> th </span></>}
-              {age.months}<span className="text-sm text-sand-200"> bln </span>
-              {age.days}<span className="text-sm text-sand-200"> hr</span>
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-on-strong-muted">Usia</p>
+            <p className="font-display text-xl font-semibold text-on-strong">
+              {age.years > 0 && <>{age.years}<span className="text-sm text-on-strong-muted"> th </span></>}
+              {age.months}<span className="text-sm text-on-strong-muted"> bln </span>
+              {age.days}<span className="text-sm text-on-strong-muted"> hr</span>
             </p>
           </div>
           <div className="text-right">
-            <span className="inline-flex rounded-full bg-gold-400 px-3 py-1 text-xs font-bold text-forest-600">Hari ke-{age.totalDays + 1}</span>
-            <p className="mt-1.5 text-[11px] text-sand-200/80">Lahir {formatDate(profile.birthDate, 'd MMMM yyyy')}</p>
+            <span className="inline-flex rounded-full bg-gold-400 px-3 py-1 text-xs font-bold text-on-gold">Hari ke-{age.totalDays + 1}</span>
+            <p className="mt-1.5 text-[11px] text-on-strong-muted">Lahir {formatDate(profile.birthDate, 'd MMMM yyyy')}</p>
           </div>
         </div>
       </Link>
@@ -127,7 +127,7 @@ export default function DashboardPage() {
                       {formatDate(u.date, 'EEEE, d MMM yyyy')}
                     </p>
                   </div>
-                  <Badge className="bg-gold-400 text-forest-600">{days === 0 ? 'Hari ini' : `${days} hari lagi`}</Badge>
+                  <Badge className="bg-gold-400 text-on-gold">{days === 0 ? 'Hari ini' : `${days} hari lagi`}</Badge>
                 </li>
               );
             })}

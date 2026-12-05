@@ -206,12 +206,12 @@ function Calendar({
               aria-pressed={isSel}
               aria-label={`${formatDate(iso, 'd MMMM yyyy')}${list ? `, ${list.length} catatan` : ''}`}
               className={`flex aspect-square flex-col items-center justify-center rounded-2xl text-sm transition-colors ${
-                isSel ? 'bg-forest-500 font-bold text-sand-50' : iso === today ? 'bg-gold-100 font-bold ring-1 ring-gold-400' : 'hover:bg-sand-100'
+                isSel ? 'bg-primary font-bold text-on-primary' : iso === today ? 'bg-gold-100 font-bold ring-1 ring-gold-400' : 'hover:bg-sand-100'
               } ${inMonth ? '' : 'opacity-35'}`}
             >
               {d.getDate()}
               <span className="mt-0.5 flex h-1.5 gap-0.5">
-                {list && <span className={`h-1.5 w-1.5 rounded-full ${isSel ? 'bg-gold-400' : 'bg-forest-500'}`} />}
+                {list && <span className={`h-1.5 w-1.5 rounded-full ${isSel ? 'bg-gold-400' : 'bg-forest-400'}`} />}
                 {hasReaction && <span className={`h-1.5 w-1.5 rounded-full ${isSel ? 'bg-clay-300' : 'bg-clay-400'}`} />}
               </span>
             </button>
@@ -220,7 +220,7 @@ function Calendar({
       </div>
       <p className="mt-2 flex items-center gap-3 text-[11px] text-muted">
         <span className="flex items-center gap-1">
-          <span className="h-1.5 w-1.5 rounded-full bg-forest-500" /> Ada catatan
+          <span className="h-1.5 w-1.5 rounded-full bg-forest-400" /> Ada catatan
         </span>
         <span className="flex items-center gap-1">
           <span className="h-1.5 w-1.5 rounded-full bg-clay-500" /> Ada reaksi teramati

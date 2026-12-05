@@ -1,5 +1,8 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { Info, SlidersHorizontal } from 'lucide-react';
+import { Segmented } from '../../components/ui/Segmented';
+import { useTheme } from '../../hooks/useTheme';
+import type { ThemePref } from '../../lib/theme';
 import { PageHeader } from '../../components/layout/PageHeader';
 import { Card, CardHeader } from '../../components/ui/Card';
 import { db } from '../../db';
@@ -10,6 +13,7 @@ import { ExportSection } from './ExportSection';
 import { StorageSection } from './StorageSection';
 
 export default function SettingsPage() {
+  const theme = useTheme();
   const compress = useLiveQuery(async () => ((await db.settings.get(SETTING_KEYS.compressPhotos))?.value as boolean | undefined) ?? true, []);
   return (
     <>
@@ -20,10 +24,24 @@ export default function SettingsPage() {
         <ExportSection />
         <Card>
           <CardHeader title="Preferensi" icon={<SlidersHorizontal size={18} />} />
+          <div className="mb-4">
+            <p className="label">Tampilan</p>
+            <Segmented<ThemePref>
+              ariaLabel="Mode tampilan"
+              value={theme.pref}
+              onChange={theme.setPref}
+              options={[
+                { value: 'system', label: 'Ikuti sistem' },
+                { value: 'light', label: 'Terang' },
+                { value: 'dark', label: 'Gelap' },
+              ]}
+            />
+            <p className="mt-1.5 text-xs text-muted">Disimpan hanya di perangkat ini. Laporan PDF tetap berwarna terang.</p>
+          </div>
           <label className="flex items-start gap-3 text-sm">
             <input
               type="checkbox"
-              className="mt-1 h-4 w-4 accent-forest-500"
+              className="mt-1 h-4 w-4 accent-primary"
               checked={compress ?? true}
               onChange={(e) => setSetting(SETTING_KEYS.compressPhotos, e.target.checked)}
             />

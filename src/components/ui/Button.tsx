@@ -4,12 +4,12 @@ type Variant = 'primary' | 'secondary' | 'ghost' | 'danger' | 'soft';
 
 const styles: Record<Variant, string> = {
   // Deep Forest dominan untuk aksi utama; teks sand-50 (kontras 9,4:1)
-  primary: 'bg-forest-500 text-sand-50 hover:bg-forest-600 active:bg-forest-700 shadow-[0_6px_16px_-8px_rgb(15_61_58/0.6)]',
+  primary: 'bg-primary text-on-primary hover:bg-primary-hover shadow-[0_6px_16px_-8px_rgb(15_61_58/0.6)]',
   secondary: 'bg-paper text-ink border border-sand-300/70 hover:border-gold-400 hover:bg-gold-50',
   // Golden Hour: teks selalu Deep Forest (6,4:1), tidak pernah putih
   soft: 'bg-gold-100 text-forest-600 hover:bg-gold-200',
   ghost: 'bg-transparent text-ink/80 hover:bg-sand-200/60',
-  danger: 'bg-clay-500 text-white hover:bg-clay-600',
+  danger: 'bg-danger text-white hover:bg-danger-hover',
 };
 
 export function Button({

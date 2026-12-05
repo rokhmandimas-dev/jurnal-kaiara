@@ -171,7 +171,7 @@ function ChartView({
             aria-pressed={indicator === i.value}
             onClick={() => setIndicator(i.value)}
             className={`rounded-full px-3 py-1.5 text-xs font-bold transition-colors ${
-              indicator === i.value ? 'bg-forest-500 text-sand-50' : 'bg-sand-100 text-ink/70 hover:bg-sand-200'
+              indicator === i.value ? 'bg-primary text-on-primary' : 'bg-sand-100 text-ink/70 hover:bg-sand-200'
             }`}
           >
             {i.short}

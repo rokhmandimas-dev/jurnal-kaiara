@@ -174,8 +174,8 @@ function RestoreDialog({ pending, onClose }: { pending: { backup: ValidatedBacku
               <span className="block text-xs text-muted">Seluruh data di perangkat ini dihapus dan diganti isi backup.</span>
             </span>
           </label>
-          <label className={`flex gap-3 rounded-2xl border p-3 ${mode === 'merge' ? 'border-forest-500 bg-forest-50' : 'border-sand-200'}`}>
-            <input type="radio" name="mode" checked={mode === 'merge'} onChange={() => setMode('merge')} className="mt-1 accent-forest-500" />
+          <label className={`flex gap-3 rounded-2xl border p-3 ${mode === 'merge' ? 'border-forest-400 bg-forest-50' : 'border-sand-200'}`}>
+            <input type="radio" name="mode" checked={mode === 'merge'} onChange={() => setMode('merge')} className="mt-1 accent-primary" />
             <span>
               <strong>Gabungkan</strong>
               <span className="block text-xs text-muted">
@@ -188,12 +188,12 @@ function RestoreDialog({ pending, onClose }: { pending: { backup: ValidatedBacku
 
         {mode === 'replace' && current !== undefined && current > 0 && (
           <label className="flex items-start gap-2">
-            <input type="checkbox" checked={backupFirst} onChange={(e) => setBackupFirst(e.target.checked)} className="mt-1 h-4 w-4 accent-forest-500" />
+            <input type="checkbox" checked={backupFirst} onChange={(e) => setBackupFirst(e.target.checked)} className="mt-1 h-4 w-4 accent-primary" />
             <span>Unduh backup data saat ini terlebih dahulu (disarankan)</span>
           </label>
         )}
         <label className="flex items-start gap-2 rounded-2xl border border-gold-300 bg-gold-50 p-3">
-          <input type="checkbox" checked={understood} onChange={(e) => setUnderstood(e.target.checked)} className="mt-1 h-4 w-4 accent-forest-500" />
+          <input type="checkbox" checked={understood} onChange={(e) => setUnderstood(e.target.checked)} className="mt-1 h-4 w-4 accent-primary" />
           <span className="flex gap-1.5">
             <AlertTriangle size={16} className="mt-0.5 shrink-0 text-gold-600" />
             {mode === 'replace'

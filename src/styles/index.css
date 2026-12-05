@@ -42,6 +42,18 @@
   --color-paper: #fbf7f0;      /* permukaan kartu */
   --color-line: #e3d4be;       /* garis & border */
   --color-canvas: #f2e6d6;     /* latar aplikasi = Warm Sand */
+  --color-field: #fffdf9;      /* latar input */
+
+  /* Peran (berubah nilai di mode gelap) */
+  --color-strong: #0f3d3a;         /* permukaan tegas: navigasi, hero, toast */
+  --color-on-strong: #f8f1e7;      /* teks di atas strong */
+  --color-on-strong-muted: #e8d6be;
+  --color-primary: #0f3d3a;        /* tombol primer & pilihan aktif */
+  --color-primary-hover: #0b3230;
+  --color-on-primary: #f8f1e7;
+  --color-on-gold: #0f3d3a;        /* teks di atas Golden Hour: selalu Deep Forest */
+  --color-danger: #b4503b;         /* tombol bahaya, putih 5,06:1 */
+  --color-danger-hover: #9e3f2c;
 
   /* Deep Forest */
   --color-forest-50: #e9f0ee;
@@ -89,6 +101,83 @@
   --shadow-card: 0 1px 2px rgb(15 61 58 / 0.04), 0 8px 24px -12px rgb(15 61 58 / 0.12);
 }
 
+/*
+ * ─────────────────────────────────────────────────────────────
+ *  Mode gelap — palet yang sama, peran dibalik:
+ *    Deep Forest menjadi latar, Warm Sand menjadi teks utama,
+ *    Golden Hour tetap aksen (teks di atasnya tetap Deep Forest),
+ *    Terracotta tetap penanda (versi terang untuk teks).
+ *  Hanya untuk layar; cetak selalu memakai mode terang.
+ *  Kontras (dihitung): ink #F2E6D6 di paper #12332F = 11,9:1; muted 6,4:1;
+ *  clay-600 #F0A08C 6,7:1; gold-700 #F9D58A di gold-100 #3A3F27 = 9,5:1;
+ *  on-primary #0F3D3A di primary #F2E6D6 = 9,8:1.
+ * ─────────────────────────────────────────────────────────────
+ */
+@media screen {
+  html.dark {
+    color-scheme: dark;
+    --color-ink: #f2e6d6;
+    --color-muted: #a9bab3;
+    --color-paper: #12332f;
+    --color-line: #2a4d48;
+    --color-canvas: #0b2624;
+    --color-field: #0e2b28;
+
+    --color-strong: #184844;
+    --color-on-strong: #f8f1e7;
+    --color-on-strong-muted: #c9d6d1;
+    --color-primary: #f2e6d6;
+    --color-primary-hover: #fbf4ea;
+    --color-on-primary: #0f3d3a;
+    --color-on-gold: #0f3d3a;
+    --color-danger: #b4503b;
+    --color-danger-hover: #c45f49;
+
+    --color-forest-50: #173d39;
+    --color-forest-100: #1d4642;
+    --color-forest-200: #2c5752;
+    --color-forest-300: #4f7d77;
+    --color-forest-400: #8db3ac;
+    --color-forest-500: #cfe3dd;
+    --color-forest-600: #dcebe6;
+    --color-forest-700: #e8f2ef;
+
+    --color-gold-50: #28352a;
+    --color-gold-100: #3a3f27;
+    --color-gold-200: #56512b;
+    --color-gold-300: #f7c566;
+    --color-gold-400: #f4b13b;
+    --color-gold-500: #f6bf5a;
+    --color-gold-600: #f7c566;
+    --color-gold-700: #f9d58a;
+
+    --color-clay-50: #36302a;
+    --color-clay-100: #46302a;
+    --color-clay-200: #6a3c31;
+    --color-clay-300: #a8594a;
+    --color-clay-400: #e0745e;
+    --color-clay-500: #e88a75;
+    --color-clay-600: #f0a08c;
+    --color-clay-700: #f6bfb0;
+
+    --color-sand-50: #173b37;
+    --color-sand-100: #1b413d;
+    --color-sand-200: #284d48;
+    --color-sand-300: #3b5d58;
+    --color-sand-400: #7f8f85;
+    --color-sand-500: #b9a68a;
+    --color-sand-600: #d9c6aa;
+    --color-sand-700: #eadbc5;
+
+    --shadow-card: 0 1px 2px rgb(0 0 0 / 0.2), 0 10px 28px -14px rgb(0 0 0 / 0.55);
+  }
+  html.dark body {
+    background-image:
+      radial-gradient(1200px 500px at 110% -10%, rgb(244 177 59 / 0.07), transparent 60%),
+      radial-gradient(900px 500px at -20% 0%, rgb(224 116 94 / 0.05), transparent 55%);
+  }
+}
+
 @layer base {
   html {
     -webkit-tap-highlight-color: transparent;
@@ -125,11 +214,11 @@
   }
   /* Kartu gelap (hero / sorotan) */
   .card-forest {
-    @apply rounded-[var(--radius-card)] bg-forest-500 text-sand-50 shadow-[var(--shadow-card)];
+    @apply rounded-[var(--radius-card)] bg-strong text-on-strong shadow-[var(--shadow-card)] ring-1 ring-black/5;
   }
   .input {
-    @apply w-full rounded-2xl border border-sand-200 bg-white/80 px-3.5 py-2.5 text-[15px] text-ink placeholder:text-muted/60
-      transition-colors focus:border-gold-400 focus:bg-white focus:outline-none focus:ring-4 focus:ring-gold-200/60 disabled:bg-sand-50;
+    @apply w-full rounded-2xl border border-sand-200 bg-field px-3.5 py-2.5 text-[15px] text-ink placeholder:text-muted/60
+      transition-colors focus:border-gold-400 focus:outline-none focus:ring-4 focus:ring-gold-200/60 disabled:bg-sand-50;
   }
   .label {
     @apply mb-1.5 block text-[13px] font-semibold tracking-wide text-ink/85;
@@ -150,7 +239,7 @@
     @apply whitespace-nowrap rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-colors;
   }
   .pill-on {
-    @apply border-gold-400 bg-gold-400 text-ink shadow-sm;
+    @apply border-gold-400 bg-gold-400 text-on-gold shadow-sm;
   }
   .pill-off {
     @apply border-sand-200 bg-paper text-ink/70 hover:border-gold-300 hover:text-ink;
