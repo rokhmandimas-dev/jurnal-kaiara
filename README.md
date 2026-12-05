@@ -1,2 +1,96 @@
-# jurnal-kaiara
-Jurnal tumbuh kembang, MPASI, kesehatan, dan dokumentasi Kaiara.
+# Jurnal Kaiara
+
+Jurnal pribadi tumbuh kembang anak: pertumbuhan, MPASI, kesehatan, vaksinasi, milestone, dan dokumentasi.
+Progressive Web App (PWA) **local-first & offline-first** — tanpa akun, tanpa server, tanpa cloud.
+Semua data (termasuk foto & video) tersimpan hanya di browser perangkat (IndexedDB).
+
+> Aplikasi ini bukan perangkat medis dan tidak memberikan diagnosis.
+
+## Menjalankan
+
+```bash
+npm install
+npm run dev          # server pengembangan
+npm run typecheck    # pemeriksaan TypeScript
+npm test             # unit test (Vitest + fake-indexeddb)
+npm run build        # build produksi ke dist/ (termasuk service worker)
+npm run preview      # menjalankan hasil build
+```
+
+`dist/` adalah situs statis. Hosting di layanan statis apa pun dengan **HTTPS** (wajib untuk service worker & instalasi PWA).
+Routing memakai hash (`#/…`) dan `base: './'`, sehingga dapat dipasang di sub-path (mis. GitHub Pages).
+
+### Memasang di Android
+Buka situs di Chrome → menu ⋮ → **Tambahkan ke layar utama / Instal aplikasi**
+(atau tombol **Pasang** di menu *Lainnya*). Setelah aset termuat sekali, aplikasi dapat dipakai sepenuhnya offline.
+
+## Teknologi
+
+React 19 · TypeScript · Vite · Tailwind CSS 4 · Dexie (IndexedDB) · Recharts · date-fns · JSZip · Lucide ·
+vite-plugin-pwa (Workbox). Tambahan: **jsPDF + jspdf-autotable** untuk laporan PDF yang dibuat di perangkat
+(dimuat *lazy* hanya saat ekspor).
+
+## Struktur
+
+```
+src/
+  components/   ui/ (Button, Field, Modal, …), layout/ (AppShell, BottomNav, …), media/ (picker, viewer)
+  db/           schema.ts (Dexie), seed.ts (profil awal), repo.ts (operasi atomik + media), media.ts, settings.ts
+  features/
+    dashboard/ profile/ growth/ (who/: data & z-score) mpasi/ health/ vaccination/
+    milestones/ documentation/ backup/ reports/ (csv, json, pdf) settings/ more/
+  hooks/        useForm, useProfile, useObjectUrl, useStorageInfo, useOnlineStatus, useInstallPrompt
+  lib/          dates, format, validation, storage, image, download, constants, id
+  types/        tipe entitas
+scripts/        generate-who-data.mjs, generate-icons.mjs
+tests/unit/     z-score, tanggal, validasi, backup/restore, CSV
+```
+
+## Standar pertumbuhan WHO
+
+- **Sumber**: WHO Child Growth Standards (2006), 0–5 tahun — tabel LMS resmi dari paket R WHO
+  [`anthro`](https://github.com/WorldHealthOrganization/anthro) (`data-raw/growthstandards/*.txt`),
+  versi paket `1.1.0.9000`, commit `b776d8a12b1c97369c748b561159fd2ec4f4db58`.
+- File `src/features/growth/who/who-lms.json` dihasilkan **tanpa perubahan nilai** oleh
+  `node scripts/generate-who-data.mjs <path-clone-anthro>`.
+- Indikator: BB/U, PB/TB/U, BB/PB (atau BB/TB ≥ 24 bulan), LK/U, LiLA/U (mulai 3 bulan).
+- Metode z-score diporting dari kode R `anthro`: rumus LMS, *restricted application* di luar ±3 SD untuk indikator
+  berbasis berat & LiLA, koreksi 0,7 cm berbaring/berdiri, interpolasi BB/PB, hanya usia < 60 bulan.
+- Unit test membandingkan hasil dengan tabel ringkas WHO yang dipublikasikan.
+- Interpretasi ditampilkan netral (posisi terhadap −3/−2/+2/+3 SD) tanpa label diagnosis.
+
+## Backup & restore
+
+File: `jurnal-kaiara-backup-YYYYMMDD-HHmm.zip`
+
+```
+manifest.json      format "jurnal-kaiara-backup", formatVersion, appVersion, dbVersion, createdAt,
+                   counts per tabel, dan SHA-256 setiap file di dalam ZIP
+data/<tabel>.json  profile, growth, meals, recipes, health, vaccines, milestones, documents, settings
+data/media.json    metadata media (id, jenis, MIME, nama, ukuran, path file)
+media/<id>.<ext>   isi asli foto/video
+```
+
+Restore:
+1. ZIP dibuka dan **seluruhnya divalidasi di memori**: format, versi (backup dari versi lebih baru ditolak),
+   keberadaan & checksum setiap file, skema setiap record, ID ganda, dan referensi media.
+2. Pengguna melihat ringkasan isi, lalu memilih secara eksplisit **Ganti semua data** atau **Gabungkan**
+   (hanya menambah record baru, data yang ada tidak diubah), dengan opsi mengunduh backup data saat ini lebih dulu.
+3. Data ditulis dalam **satu transaksi IndexedDB** — bila gagal, database lama tetap utuh.
+
+## Ekspor
+
+CSV pengukuran (standar atau format Excel Indonesia; dilindungi dari injeksi formula), JSON terstruktur,
+PDF laporan pertumbuhan (tabel + grafik vektor dengan kurva WHO), PDF kesehatan & vaksinasi,
+PDF ringkasan perkembangan per periode.
+
+## Privasi & keamanan
+
+- Tidak ada backend, analitik, atau pengiriman data ke AI/pihak ketiga. CSP `connect-src 'self'` memblokir permintaan eksternal.
+- Service worker hanya mem-*precache* aset aplikasi (kode, gaya, ikon, tabel WHO). Data pribadi berada di IndexedDB
+  dan tidak pernah melewati cache service worker. Tidak ada *runtime caching*.
+- Tidak ada `console.log` data pribadi. Semua input divalidasi (formulir & restore).
+- Foto/video disimpan sebagai **Blob** di IndexedDB (bukan Base64). Foto dapat diperkecil otomatis (opsional).
+- Aplikasi memantau kuota penyimpanan, memperingatkan bila > 80 %, meminta *persistent storage*,
+  dan mengingatkan backup berkala.
+- `.gitignore` mencegah file backup (`*.zip`) ikut ter-commit. Jangan menyimpan foto anak atau database di repo ini.

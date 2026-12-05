@@ -1,6 +1,8 @@
 import { Link } from 'react-router-dom';
-import { Baby, ChevronRight, Images, Settings, Sparkles, Syringe, type LucideIcon } from 'lucide-react';
+import { Baby, ChevronRight, Download, Images, Settings, Sparkles, Syringe, type LucideIcon } from 'lucide-react';
 import { PageHeader } from '../../components/layout/PageHeader';
+import { Button } from '../../components/ui/Button';
+import { useInstallPrompt } from '../../hooks/useInstallPrompt';
 
 const ITEMS: { to: string; label: string; desc: string; icon: LucideIcon; tone: string }[] = [
   { to: '/profil', label: 'Profil Anak', desc: 'Data lahir, foto, dan catatan', icon: Baby, tone: 'bg-rose-100 text-rose-500' },
@@ -11,9 +13,19 @@ const ITEMS: { to: string; label: string; desc: string; icon: LucideIcon; tone: 
 ];
 
 export default function MorePage() {
+  const { canInstall, installed, install } = useInstallPrompt();
   return (
     <>
       <PageHeader title="Lainnya" />
+      {canInstall && !installed && (
+        <div className="card mb-3 flex items-center gap-3 bg-sage-50 p-4">
+          <Download className="shrink-0 text-sage-600" />
+          <p className="flex-1 text-sm">Pasang Jurnal Kaiara di layar utama agar bisa dibuka seperti aplikasi, juga saat offline.</p>
+          <Button size="sm" onClick={install}>
+            Pasang
+          </Button>
+        </div>
+      )}
       <ul className="space-y-2">
         {ITEMS.map(({ to, label, desc, icon: Icon, tone }) => (
           <li key={to}>
