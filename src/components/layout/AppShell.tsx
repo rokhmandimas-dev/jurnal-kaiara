@@ -1,0 +1,21 @@
+import { Outlet, useLocation } from 'react-router-dom';
+import { useEffect } from 'react';
+import { BottomNav } from './BottomNav';
+import { OfflineBanner, UpdatePrompt } from './StatusBanners';
+
+export function AppShell() {
+  const { pathname } = useLocation();
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [pathname]);
+  return (
+    <div className="min-h-dvh">
+      <OfflineBanner />
+      <main className="mx-auto max-w-2xl px-4 pb-28">
+        <Outlet />
+      </main>
+      <UpdatePrompt />
+      <BottomNav />
+    </div>
+  );
+}
