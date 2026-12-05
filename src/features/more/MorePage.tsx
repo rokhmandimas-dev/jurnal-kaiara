@@ -3,6 +3,7 @@ import { Baby, BedDouble, ChevronRight, Download, Droplets, Images, Settings, Sp
 import { PageHeader } from '../../components/layout/PageHeader';
 import { Button } from '../../components/ui/Button';
 import { useInstallPrompt } from '../../hooks/useInstallPrompt';
+import { IosInstallGuide } from '../../components/install/IosInstallGuide';
 
 const ITEMS: { to: string; label: string; desc: string; icon: LucideIcon; tone: string }[] = [
   { to: '/tidur', label: 'Tidur & Wake Window', desc: 'Sleep tracker, target tidur, rolling 24 jam', icon: BedDouble, tone: 'bg-strong text-gold-300' },
@@ -19,6 +20,9 @@ export default function MorePage() {
   return (
     <>
       <PageHeader title="Lainnya" />
+      <div className="mb-3 empty:hidden">
+        <IosInstallGuide variant="full" />
+      </div>
       {canInstall && !installed && (
         <div className="card-forest mb-3 flex items-center gap-3 p-4">
           <Download className="shrink-0 text-gold-300" />

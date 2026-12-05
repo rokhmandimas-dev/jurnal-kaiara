@@ -11,6 +11,10 @@
  * Karena itu file selalu disiapkan lebih dulu, lalu tombol terpisah memanggil `shareFile`.
  */
 
+import { isAppleMobile } from './platform';
+
+export { isAppleMobile };
+
 /** Bagian Navigator yang dipakai — dapat diganti di unit test. */
 export interface ShareCapableNavigator {
   userAgent: string;
@@ -21,13 +25,6 @@ export interface ShareCapableNavigator {
 }
 
 const nav = (): ShareCapableNavigator | undefined => (typeof navigator === 'undefined' ? undefined : navigator);
-
-/** iPhone, iPod, atau iPad (iPadOS 13+ mengaku "Macintosh" tetapi punya layar sentuh). */
-export function isAppleMobile(n: ShareCapableNavigator | undefined = nav()): boolean {
-  if (!n) return false;
-  if (/iPhone|iPad|iPod/i.test(n.userAgent)) return true;
-  return /Macintosh/i.test(n.userAgent) && (n.maxTouchPoints ?? 0) > 1;
-}
 
 /** Apakah browser dapat membagikan file ini lewat Share Sheet. */
 export function canShareFile(file: File, n: ShareCapableNavigator | undefined = nav()): boolean {

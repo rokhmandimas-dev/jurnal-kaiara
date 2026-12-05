@@ -1,3 +1,4 @@
+import { IosInstallGuide } from '../../components/install/IosInstallGuide';
 import { useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
@@ -88,6 +89,8 @@ export default function DashboardPage() {
           </div>
         </div>
       </Link>
+
+      <IosInstallGuide variant="dashboard" />
 
       {sleep && <SleepControlCard compact sessions={sleep.sessions} now={now} target={sleep.target} />}
 

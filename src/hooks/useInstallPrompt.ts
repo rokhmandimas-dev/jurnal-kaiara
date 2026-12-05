@@ -1,4 +1,7 @@
 import { useEffect, useState } from 'react';
+import { isStandalone } from '../lib/platform';
+
+export { isStandalone };
 
 interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>;
@@ -17,10 +20,6 @@ if (typeof window !== 'undefined') {
     deferred = null;
     listeners.forEach((l) => l());
   });
-}
-
-export function isStandalone(): boolean {
-  return typeof window !== 'undefined' && (window.matchMedia?.('(display-mode: standalone)').matches || (navigator as { standalone?: boolean }).standalone === true);
 }
 
 /** Tombol "Pasang aplikasi" untuk Chrome Android/desktop. */

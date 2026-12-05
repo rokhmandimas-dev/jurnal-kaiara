@@ -31,6 +31,13 @@ Routing memakai hash (`#/…`) dan `base: './'`, sehingga dapat dipasang di sub-
 Buka situs di Chrome → menu ⋮ → **Tambahkan ke layar utama / Instal aplikasi**
 (atau tombol **Pasang** di menu *Lainnya*). Setelah aset termuat sekali, aplikasi dapat dipakai sepenuhnya offline.
 
+### Memasang di iPhone/iPad
+
+iOS tidak menampilkan tombol pasang otomatis. Di Safari: **Bagikan → Tambahkan ke Layar Utama → Tambahkan**.
+Aplikasi menampilkan panduan ini (Dashboard & menu Lainnya) hanya di iPhone/iPad yang belum membukanya dari
+Layar Utama — termasuk iPadOS yang mengaku "Macintosh". Penting: **data di Safari dan aplikasi Home Screen
+tersimpan terpisah**; pasang dulu sebelum mencatat, atau pindahkan data lewat backup → restore.
+
 ## Teknologi
 
 React 19 · TypeScript · Vite · Tailwind CSS 4 · Dexie (IndexedDB) · Recharts · date-fns · JSZip · Lucide ·
