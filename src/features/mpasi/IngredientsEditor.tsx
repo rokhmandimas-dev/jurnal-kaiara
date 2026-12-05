@@ -42,7 +42,8 @@ export function IngredientsEditor({
                 <X size={18} />
               </button>
             </div>
-            <div className="mt-2 grid grid-cols-2 gap-2">
+            {/* Bertumpuk di ponsel agar teks 16px tidak terpotong; dua kolom mulai layar sm. */}
+            <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
               <select
                 className="input py-2 text-sm"
                 aria-label={`Kategori bahan ${i + 1}`}

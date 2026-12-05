@@ -92,7 +92,8 @@ export function HealthForm({ item, onClose }: { item: HealthEntry | null; onClos
                     <X size={18} />
                   </button>
                 </div>
-                <div className="mt-2 grid grid-cols-2 gap-2">
+                {/* Bertumpuk di ponsel agar teks 16px tidak terpotong; dua kolom mulai layar sm. */}
+                <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
                   <input className="input py-2 text-sm" aria-label={`Dosis obat ${i + 1}`} placeholder="Dosis (sesuai resep)" value={m.dose ?? ''} maxLength={200} onChange={(e) => setMed(i, { dose: e.target.value })} />
                   <input className="input py-2 text-sm" type="time" aria-label={`Waktu pemberian obat ${i + 1}`} value={m.time ?? ''} onChange={(e) => setMed(i, { time: e.target.value })} />
                 </div>

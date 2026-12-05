@@ -137,7 +137,7 @@ export function ProfileForm({ profile, onClose }: { profile: ChildProfile | null
           <DecimalField label="Berat lahir" unit="kg" value={v.birthWeightKg} onChange={set('birthWeightKg')} error={errors.birthWeightKg} />
           <DecimalField label="Panjang lahir" unit="cm" value={v.birthLengthCm} onChange={set('birthLengthCm')} error={errors.birthLengthCm} />
           <DecimalField label="Lingkar kepala lahir" unit="cm" value={v.birthHeadCm} onChange={set('birthHeadCm')} error={errors.birthHeadCm} />
-          <SelectField label="Golongan darah" value={v.bloodType} onChange={set('bloodType')} options={BLOOD_TYPES} placeholder="Belum diketahui" />
+          <SelectField label="Golongan darah" value={v.bloodType} onChange={set('bloodType')} options={BLOOD_TYPES} placeholder="Tidak tahu" />
         </div>
         <TextAreaField label="Catatan tambahan" value={v.notes} onChange={set('notes')} error={errors.notes} />
       </div>

@@ -69,9 +69,10 @@ export function ExportSection() {
             label="Format CSV"
             value={csvStyle}
             onChange={(v) => setCsvStyle(v as CsvStyle)}
+            hint={csvStyle === 'standard' ? 'Pemisah koma, desimal titik — untuk Google Sheets, Numbers, dll.' : 'Pemisah titik koma, desimal koma — untuk Excel berbahasa Indonesia.'}
             options={[
-              { value: 'standard', label: 'Standar (koma, desimal titik) — Google Sheets, dll.' },
-              { value: 'excel-id', label: 'Excel Indonesia (titik koma, desimal koma)' },
+              { value: 'standard', label: 'Standar' },
+              { value: 'excel-id', label: 'Excel Indonesia' },
             ]}
           />
           <Button

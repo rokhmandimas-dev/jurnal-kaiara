@@ -303,6 +303,21 @@
   padding-bottom: env(safe-area-inset-bottom);
 }
 
+/*
+ * Safari iOS memperbesar halaman (auto-zoom) saat pengguna menyentuh kontrol isian berfont < 16px.
+ * Di layar sempit dan di perangkat sentuh (termasuk iPad), semua kontrol isian minimal 16px.
+ * Desktop dengan mouse tetap memakai ukuran visual sebelumnya (.input 15px, text-sm 14px).
+ * Sengaja TIDAK di dalam @layer: aturan di luar layer selalu menang atas utilitas Tailwind
+ * (mis. `text-sm`) tanpa !important. Zoom manual pengguna tetap aktif (tanpa maximum-scale).
+ */
+@media (max-width: 639.98px), (pointer: coarse) {
+  input:not([type='checkbox'], [type='radio'], [type='range'], [type='file'], [type='color'], [type='button'], [type='submit'], [type='reset'], [type='image'], [type='hidden']),
+  select,
+  textarea {
+    font-size: 16px;
+  }
+}
+
 @media print {
   nav, .no-print { display: none !important; }
 }

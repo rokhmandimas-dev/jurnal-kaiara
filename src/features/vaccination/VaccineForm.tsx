@@ -82,7 +82,8 @@ export function VaccineForm({ item, onClose }: { item: VaccineRecord | null; onC
             <option key={n} value={n} />
           ))}
         </datalist>
-        <div className="grid grid-cols-2 gap-3">
+        {/* Layar sangat sempit (320px): bertumpuk agar status 16px tidak terpotong. */}
+        <div className="grid grid-cols-1 gap-3 min-[360px]:grid-cols-2">
           <TextField label="Dosis" value={v.dose} onChange={set('dose')} placeholder="mis. Dosis 1" />
           <SelectField label="Status" value={v.status} onChange={set('status')} options={VACCINE_STATUSES.map((s) => ({ value: s.value, label: s.label }))} />
         </div>

@@ -181,8 +181,8 @@ export function StoolForm({ item, onClose }: { item: StoolRecord | null; onClose
         </fieldset>
 
         <div className="grid grid-cols-2 gap-3">
-          <YesNo label="Lendir" value={v.hasMucus} onChange={set('hasMucus')} yes="Ada lendir" no="Tidak ada" />
-          <YesNo label="Darah" value={v.hasBlood} onChange={set('hasBlood')} yes="Ada darah" no="Tidak ada" />
+          <YesNo label="Lendir" value={v.hasMucus} onChange={set('hasMucus')} yes="Ada" no="Tidak" />
+          <YesNo label="Darah" value={v.hasBlood} onChange={set('hasBlood')} yes="Ada" no="Tidak" />
         </div>
 
         <fieldset>
