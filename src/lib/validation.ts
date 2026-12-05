@@ -4,6 +4,7 @@
  */
 import type {
   ChildProfile,
+  DiaperChange,
   DocumentationItem,
   FoodCategory,
   GrowthMeasurement,
@@ -21,11 +22,12 @@ import type {
   StoolRecord,
   StoolTexture,
   StoolVolume,
+  UrineLevel,
   VaccineRecord,
   VaccineStatus,
 } from '../types';
 import { isValidISODate, isValidTime, todayISO } from './dates';
-import { FOOD_CATEGORIES, MILESTONE_CATEGORIES, SHORT_MAX, STOOL_COLORS, STOOL_TEXTURES, STOOL_VOLUMES, TEXT_MAX, VACCINE_STATUSES } from './constants';
+import { FOOD_CATEGORIES, MILESTONE_CATEGORIES, SHORT_MAX, STOOL_COLORS, STOOL_TEXTURES, STOOL_VOLUMES, TEXT_MAX, URINE_LEVELS, VACCINE_STATUSES } from './constants';
 
 export type Errors = Record<string, string>;
 export type Result<T> = { ok: true; value: T } | { ok: false; errors: Errors };
@@ -489,6 +491,33 @@ export function validateStool(input: unknown): Result<StoolRecord> {
     difficulty: bool(v, 'difficulty', 'Kesulitan BAB'),
     notes: v.str('notes', { max: TEXT_MAX, label: 'Catatan' }),
     mediaIds: v.idList('mediaIds'),
+    createdAt: v.stamp('createdAt'),
+    updatedAt: v.stamp('updatedAt'),
+  });
+  return v.result(value);
+}
+
+const URINE_VALUES = URINE_LEVELS.map((u) => u.value) as UrineLevel[];
+
+/**
+ * Validasi pergantian popok. Timestamp wajib (tanggal + jam lengkap) dan tidak di masa depan
+ * (toleransi kecil untuk jam perangkat yang sedikit maju, sama seperti modul tidur).
+ * Tingkat pipis wajib dipilih — tidak ada nilai bawaan.
+ */
+export function validateDiaper(input: unknown, now: number = Date.now()): Result<DiaperChange> {
+  const o = asObj(input);
+  if (!o) return notObject();
+  const v = new V(o);
+  const changedAt = isoTimestamp(v, 'changedAt', 'Waktu pergantian', true);
+  if (changedAt && Date.parse(changedAt) > now + FUTURE_TOLERANCE_MS) v.fail('changedAt', 'Waktu pergantian tidak boleh di masa depan');
+  const raw = v.src.urine;
+  if (raw === undefined || raw === null || raw === '') v.fail('urine', 'Pilih tingkat pipis');
+  const urine = raw === undefined || raw === null || raw === '' ? URINE_VALUES[0] : v.oneOf<UrineLevel>('urine', URINE_VALUES, 'Tingkat pipis');
+  const value = compact<DiaperChange>({
+    id: v.id(),
+    changedAt: changedAt ?? '',
+    urine,
+    notes: v.str('notes', { max: TEXT_MAX, label: 'Catatan' }),
     createdAt: v.stamp('createdAt'),
     updatedAt: v.stamp('updatedAt'),
   });

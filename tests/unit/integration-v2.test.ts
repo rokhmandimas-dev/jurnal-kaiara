@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import Dexie from 'dexie';
 import JSZip from 'jszip';
 import { db } from '../../src/db';
-import { JurnalDB } from '../../src/db/schema';
+import { DB_VERSION, JurnalDB } from '../../src/db/schema';
 import { applyBackup, createBackup, readBackup } from '../../src/features/backup/backup';
 import { saveSleep, SleepError, startSleep, wakeUp } from '../../src/features/sleep/repo';
 import { SETTING_KEYS } from '../../src/db/settings';
@@ -188,7 +188,7 @@ describe('migrasi database lama (v1 → v2)', () => {
 
     const fresh = new JurnalDB(name);
     await fresh.open();
-    expect(fresh.verno).toBe(2);
+    expect(fresh.verno).toBe(DB_VERSION); // v1 → versi terbaru (v3: + Jurnal Popok)
     // populate TIDAK dijalankan ulang: profil lama tidak tertimpa
     expect((await fresh.profile.get('main'))?.fullName).toBe('NAMA LAMA');
     expect(await fresh.growth.get('g-old')).toMatchObject({ weightKg: 6.5 });
@@ -196,6 +196,7 @@ describe('migrasi database lama (v1 → v2)', () => {
     expect((await fresh.settings.get(SETTING_KEYS.lastBackupAt))?.value).toBe(stamp);
     expect(await fresh.sleep.count()).toBe(0);
     expect(await fresh.stools.count()).toBe(0);
+    expect(await fresh.diapers.count()).toBe(0);
     await fresh.stools.add(stool);
     expect(await fresh.stools.count()).toBe(1);
     fresh.close();

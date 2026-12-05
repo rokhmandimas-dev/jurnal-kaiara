@@ -1,6 +1,7 @@
 import Dexie, { type EntityTable } from 'dexie';
 import type {
   ChildProfile,
+  DiaperChange,
   DocumentationItem,
   GrowthMeasurement,
   HealthEntry,
@@ -21,8 +22,10 @@ export const DB_NAME = 'jurnal-kaiara';
  *  v1 — profil, pertumbuhan, MPASI, resep, kesehatan, vaksinasi, milestone, dokumentasi, media, pengaturan
  *  v2 — tambah tabel `sleep` (sesi tidur) dan `stools` (jurnal BAB). Tabel lama tidak diubah;
  *       data lama tetap utuh karena migrasi hanya menambah object store baru.
+ *  v3 — tambah tabel `diapers` (Jurnal Popok). Sama seperti v2: hanya menambah object store,
+ *       tanpa fungsi upgrade, tabel & data lama tidak disentuh.
  */
-export const DB_VERSION = 2;
+export const DB_VERSION = 3;
 
 /** Tabel data (tanpa media) — urutan dipakai juga oleh backup. */
 export const DATA_TABLES = [
@@ -36,6 +39,7 @@ export const DATA_TABLES = [
   'documents',
   'sleep',
   'stools',
+  'diapers',
   'settings',
 ] as const;
 export type DataTableName = (typeof DATA_TABLES)[number];
@@ -53,6 +57,7 @@ export class JurnalDB extends Dexie {
   settings!: EntityTable<SettingRecord, 'key'>;
   sleep!: EntityTable<SleepSession, 'id'>;
   stools!: EntityTable<StoolRecord, 'id'>;
+  diapers!: EntityTable<DiaperChange, 'id'>;
 
   constructor(name = DB_NAME) {
     super(name);
@@ -72,6 +77,10 @@ export class JurnalDB extends Dexie {
     this.version(2).stores({
       sleep: 'id, startAt, endAt',
       stools: 'id, date',
+    });
+    // v3: Jurnal Popok (hanya tabel baru).
+    this.version(3).stores({
+      diapers: 'id, changedAt',
     });
 
     // Profil awal hanya dibuat SEKALI saat database pertama kali dibuat.

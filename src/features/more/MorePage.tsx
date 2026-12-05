@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { Baby, BedDouble, ChevronRight, Download, Droplets, Images, Settings, Sparkles, Syringe, type LucideIcon } from 'lucide-react';
+import { Baby, BedDouble, CircleDashed, ChevronRight, Download, Droplets, Images, Settings, Sparkles, Syringe, type LucideIcon } from 'lucide-react';
 import { PageHeader } from '../../components/layout/PageHeader';
 import { Button } from '../../components/ui/Button';
 import { useInstallPrompt } from '../../hooks/useInstallPrompt';
@@ -8,6 +8,7 @@ import { IosInstallGuide } from '../../components/install/IosInstallGuide';
 const ITEMS: { to: string; label: string; desc: string; icon: LucideIcon; tone: string }[] = [
   { to: '/tidur', label: 'Tidur & Wake Window', desc: 'Sleep tracker, target tidur, rolling 24 jam', icon: BedDouble, tone: 'bg-strong text-gold-300' },
   { to: '/bab', label: 'Jurnal BAB', desc: 'Warna, tekstur, frekuensi, kaitan MPASI', icon: Droplets, tone: 'bg-clay-100 text-clay-600' },
+  { to: '/popok', label: 'Jurnal Popok', desc: 'Waktu ganti popok, tingkat pipis, jeda', icon: CircleDashed, tone: 'bg-gold-100 text-gold-700' },
   { to: '/profil', label: 'Profil Anak', desc: 'Data lahir, foto, dan catatan', icon: Baby, tone: 'bg-clay-100 text-clay-600' },
   { to: '/vaksinasi', label: 'Vaksinasi', desc: 'Jadwal dan riwayat imunisasi', icon: Syringe, tone: 'bg-forest-50 text-forest-500' },
   { to: '/milestone', label: 'Milestone', desc: 'Catatan perkembangan', icon: Sparkles, tone: 'bg-tile-strong text-forest-500' },

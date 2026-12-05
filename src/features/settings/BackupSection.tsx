@@ -77,7 +77,7 @@ export function BackupSection() {
       <CardHeader title="Backup & restore" icon={<FileArchive size={18} />} />
       <div className="space-y-3 text-sm">
         <p className="text-ink/80">
-          Backup ZIP berisi seluruh data: profil, pertumbuhan, MPASI, resep, kesehatan, vaksinasi, milestone, dokumentasi,
+          Backup ZIP berisi seluruh data: profil, pertumbuhan, MPASI, resep, kesehatan, vaksinasi, milestone, dokumentasi, tidur, BAB, popok,
           beserta semua foto & video.
         </p>
         <p className="text-xs text-muted">
@@ -171,7 +171,7 @@ function RestoreDialog({ pending, onClose }: { pending: { backup: ValidatedBacku
   const current = useLiveQuery(async () => {
     // Semua tabel catatan (termasuk tidur & BAB) agar tawaran backup pengaman tidak terlewat.
     const counts = await Promise.all(
-      [db.growth, db.meals, db.recipes, db.health, db.vaccines, db.milestones, db.documents, db.sleep, db.stools, db.media].map((t) => t.count()),
+      [db.growth, db.meals, db.recipes, db.health, db.vaccines, db.milestones, db.documents, db.sleep, db.stools, db.diapers, db.media].map((t) => t.count()),
     );
     return counts.reduce((a, b) => a + b, 0);
   }, []);

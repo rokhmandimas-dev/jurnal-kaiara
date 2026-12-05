@@ -1,7 +1,7 @@
 /**
  * Backup & restore lokal dalam format ZIP.
  *
- * Struktur ZIP (formatVersion 2; v2 menambah data/sleep.json & data/stools.json):
+ * Struktur ZIP (formatVersion 2; v2 menambah data/sleep.json & data/stools.json; data/diapers.json opsional):
  *   manifest.json          — format, versi, waktu, jumlah record, checksum SHA-256 setiap file
  *   data/<tabel>.json      — isi setiap tabel (array JSON)
  *   data/media.json        — metadata media (tanpa isi file) + path file di dalam ZIP
@@ -22,6 +22,7 @@ import { DATA_TABLES, DB_VERSION, type DataTableName } from '../../db/schema';
 import { SETTING_KEYS } from '../../db/settings';
 import {
   firstError,
+  validateDiaper,
   validateDocumentation,
   validateGrowth,
   validateHealth,
@@ -37,6 +38,7 @@ import {
 } from '../../lib/validation';
 import type {
   ChildProfile,
+  DiaperChange,
   DocumentationItem,
   GrowthMeasurement,
   HealthEntry,
@@ -55,12 +57,17 @@ export const BACKUP_FORMAT = 'jurnal-kaiara-backup';
 /**
  * v1 — format awal.
  * v2 — menambah tabel `sleep` dan `stools`. Backup v1 tetap dapat dipulihkan (kedua tabel dianggap kosong).
+ *      Jurnal Popok (`data/diapers.json`) ditambahkan TANPA menaikkan versi format: file ini opsional.
+ *      Backup v2 lama yang belum memilikinya dipulihkan dengan Jurnal Popok kosong. Bila file tercantum
+ *      di manifest, file wajib ada dan checksum + setiap record divalidasi seperti tabel lain.
  */
 export const BACKUP_FORMAT_VERSION = 2;
-export const APP_VERSION = '1.2.0';
+export const APP_VERSION = '1.3.0';
 
 /** Versi format backup saat sebuah tabel pertama kali disertakan. */
 const TABLE_SINCE_FORMAT: Partial<Record<DataTableName, number>> = { sleep: 2, stools: 2 };
+/** Tabel yang ditambahkan di dalam format v2: boleh tidak ada di backup v2 yang lebih lama. */
+const OPTIONAL_TABLES: ReadonlySet<DataTableName> = new Set<DataTableName>(['diapers']);
 
 export interface BackupManifest {
   format: typeof BACKUP_FORMAT;
@@ -84,6 +91,7 @@ export interface BackupData {
   documents: DocumentationItem[];
   sleep: SleepSession[];
   stools: StoolRecord[];
+  diapers: DiaperChange[];
   settings: SettingRecord[];
 }
 
@@ -240,6 +248,7 @@ const VALIDATORS: Record<Exclude<DataTableName, 'settings'>, (x: unknown) => Res
   documents: validateDocumentation,
   sleep: (x) => validateSleep(x),
   stools: validateStool,
+  diapers: (x) => validateDiaper(x),
 };
 
 const TABLE_LABEL: Record<DataTableName, string> = {
@@ -253,6 +262,7 @@ const TABLE_LABEL: Record<DataTableName, string> = {
   documents: 'Dokumentasi',
   sleep: 'Tidur',
   stools: 'Jurnal BAB',
+  diapers: 'Jurnal Popok',
   settings: 'Pengaturan',
 };
 
@@ -375,7 +385,7 @@ export async function readBackup(file: Blob, onProgress: Progress = () => {}): P
     const path = `data/${t}.json`;
     // Tabel yang belum ada pada versi format backup lama dianggap kosong.
     const since = TABLE_SINCE_FORMAT[t];
-    if (since !== undefined && manifest.formatVersion < since) {
+    if ((since !== undefined && manifest.formatVersion < since) || (OPTIONAL_TABLES.has(t) && !(path in manifest.files))) {
       data[t] = [];
       continue;
     }

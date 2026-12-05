@@ -24,6 +24,7 @@ import { useNow } from '../../hooks/useNow';
 import { SleepControlCard } from '../sleep/SleepControlCard';
 import { useSleepData } from '../sleep/useSleepData';
 import { StoolSummaryCard } from '../stool/StoolSummaryCard';
+import { DiaperSummaryCard } from '../diaper/DiaperSummaryCard';
 
 export default function DashboardPage() {
   const profile = useProfile();
@@ -159,6 +160,8 @@ export default function DashboardPage() {
           </div>
         )}
       </Card>
+
+      <DiaperSummaryCard now={now} />
 
       <StoolSummaryCard />
 

@@ -10,7 +10,7 @@ const ITEMS = [
     to: '/lainnya',
     label: 'Lainnya',
     icon: LayoutGrid,
-    match: ['/lainnya', '/tidur', '/profil', '/vaksinasi', '/milestone', '/dokumentasi', '/pengaturan'],
+    match: ['/lainnya', '/tidur', '/popok', '/profil', '/vaksinasi', '/milestone', '/dokumentasi', '/pengaturan'],
   },
 ];
 

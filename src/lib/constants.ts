@@ -81,6 +81,14 @@ export const STOOL_VOLUMES = [
   { value: 'banyak', label: 'Banyak' },
 ] as const;
 
+export const URINE_LEVELS = [
+  { value: 'tidak_ada', label: 'Tidak ada' },
+  { value: 'sedikit', label: 'Sedikit' },
+  { value: 'sedang', label: 'Sedang' },
+  { value: 'banyak', label: 'Banyak' },
+] as const;
+export const urineLabel = (v: string) => URINE_LEVELS.find((u) => u.value === v)?.label ?? v;
+
 export const stoolColorInfo = (v: string) => STOOL_COLORS.find((c) => c.value === v) ?? STOOL_COLORS[STOOL_COLORS.length - 1];
 export const stoolTextureLabel = (v: string) => STOOL_TEXTURES.find((c) => c.value === v)?.label ?? v;
 export const stoolVolumeLabel = (v: string | undefined) => STOOL_VOLUMES.find((c) => c.value === v)?.label;

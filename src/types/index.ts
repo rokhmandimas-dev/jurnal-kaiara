@@ -222,3 +222,22 @@ export interface StoolRecord {
   createdAt: ISODateTime;
   updatedAt: ISODateTime;
 }
+
+/* ───────────── Jurnal Popok ───────────── */
+
+/** Tingkat pipis pada popok yang dilepas. */
+export type UrineLevel = 'tidak_ada' | 'sedikit' | 'sedang' | 'banyak';
+
+/**
+ * Satu pergantian popok. `changedAt` = timestamp ISO lengkap (tanggal + jam) saat popok diganti,
+ * sehingga jeda dan jumlah harian tetap benar walau aplikasi ditutup atau melewati tengah malam.
+ * Terpisah dari Jurnal BAB: catatan ini tidak pernah membuat/menyiratkan catatan BAB.
+ */
+export interface DiaperChange {
+  id: string;
+  changedAt: ISODateTime;
+  urine: UrineLevel;
+  notes?: string;
+  createdAt: ISODateTime;
+  updatedAt: ISODateTime;
+}
