@@ -30,7 +30,9 @@ function apply() {
   const root = document.documentElement;
   root.classList.toggle('dark', resolved === 'dark');
   root.style.colorScheme = resolved;
-  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', THEME_COLOR[resolved]);
+  // index.html punya dua meta theme-color (terang/gelap via media query) untuk tampilan sebelum JS.
+  // Keduanya diisi warna tema yang dipilih agar pilihan manual (mis. Terang saat sistem Gelap) tidak tertimpa.
+  document.querySelectorAll('meta[name="theme-color"]').forEach((m) => m.setAttribute('content', THEME_COLOR[resolved]));
   listeners.forEach((l) => l());
 }
 

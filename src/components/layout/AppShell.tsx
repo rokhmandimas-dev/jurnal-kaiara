@@ -9,7 +9,7 @@ export function AppShell() {
     window.scrollTo(0, 0);
   }, [pathname]);
   return (
-    <div className="min-h-dvh">
+    <div className="safe-top safe-x min-h-dvh">
       <OfflineBanner />
       <main className="mx-auto max-w-2xl px-4 pb-32">
         <Outlet />

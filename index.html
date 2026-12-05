@@ -5,10 +5,16 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'" />
     <meta name="referrer" content="no-referrer" />
-    <meta name="theme-color" content="#f2e6d6" />
+    <!-- Warna bilah browser/status bar sebelum JS berjalan; src/lib/theme.ts menyelaraskan keduanya dengan pilihan tema pengguna. -->
+    <meta name="theme-color" content="#f2e6d6" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0b2624" media="(prefers-color-scheme: dark)" />
     <meta name="description" content="Jurnal pribadi tumbuh kembang anak — tersimpan hanya di perangkat Anda." />
     <link rel="icon" type="image/svg+xml" href="./icon.svg" />
     <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
+    <!-- iOS/iPadOS (Home Screen): nama di bawah ikon & mode layar penuh. Manifest tetap sumber utama. -->
+    <meta name="apple-mobile-web-app-title" content="Jurnal Kaiara" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
     <title>Jurnal Kaiara</title>
   </head>
   <body>

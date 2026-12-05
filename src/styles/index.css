@@ -304,6 +304,27 @@
 }
 
 /*
+ * viewport-fit=cover: konten boleh memakai seluruh layar, jadi area notch/Dynamic Island,
+ * sudut membulat (landscape), dan indikator Home harus diberi jarak. Nilai env() = 0 di perangkat
+ * tanpa notch (Android/desktop), sehingga tata letak di sana tidak berubah.
+ */
+.safe-x {
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
+}
+.safe-top {
+  padding-top: env(safe-area-inset-top);
+}
+/* Navigasi bawah: jarak minimal 0,5rem, atau setinggi indikator Home bila lebih besar. */
+.safe-bottom-nav {
+  padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+}
+/* Layar penuh (pratinjau media) */
+.safe-all {
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+
+/*
  * Safari iOS memperbesar halaman (auto-zoom) saat pengguna menyentuh kontrol isian berfont < 16px.
  * Di layar sempit dan di perangkat sentuh (termasuk iPad), semua kontrol isian minimal 16px.
  * Desktop dengan mouse tetap memakai ukuran visual sebelumnya (.input 15px, text-sm 14px).

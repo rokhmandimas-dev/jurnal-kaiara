@@ -29,7 +29,7 @@ export function MediaViewer({
   }, [index, ids.length, onClose, onIndex]);
 
   return createPortal(
-    <div className="fixed inset-0 z-[55] flex flex-col bg-black/95" role="dialog" aria-modal="true" aria-label="Pratinjau media">
+    <div className="safe-all fixed inset-0 z-[55] flex flex-col bg-black/95" role="dialog" aria-modal="true" aria-label="Pratinjau media">
       <div className="flex items-center justify-between p-3 text-white">
         <span className="text-sm opacity-80">
           {index + 1} / {ids.length}
@@ -53,7 +53,7 @@ export function MediaViewer({
           </button>
         )}
       </div>
-      {caption && <p className="safe-bottom px-4 py-3 text-center text-sm text-white/90">{caption}</p>}
+      {caption && <p className="px-4 py-3 text-center text-sm text-white/90">{caption}</p>}
     </div>,
     document.body,
   );

@@ -51,7 +51,7 @@ export function Modal({
             <X size={20} />
           </IconButton>
         </div>
-        <div className="flex-1 overflow-y-auto px-5 py-4">{children}</div>
+        <div className={`flex-1 overflow-y-auto px-5 pt-4 ${footer ? 'pb-4' : 'pb-[max(1rem,env(safe-area-inset-bottom))]'}`}>{children}</div>
         {footer && <div className="safe-bottom flex gap-2 border-t border-line bg-tile px-5 py-3">{footer}</div>}
       </div>
     </div>,

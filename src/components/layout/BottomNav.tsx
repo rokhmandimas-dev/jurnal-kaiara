@@ -17,7 +17,7 @@ const ITEMS = [
 export function BottomNav() {
   const { pathname } = useLocation();
   return (
-    <nav aria-label="Navigasi utama" className="safe-bottom fixed inset-x-0 bottom-0 z-40 px-3 pb-2">
+    <nav aria-label="Navigasi utama" className="safe-bottom-nav safe-x fixed inset-x-0 bottom-0 z-40 px-3">
       <ul className="mx-auto flex max-w-2xl rounded-[1.75rem] bg-strong px-1.5 py-1.5 shadow-[0_12px_32px_-12px_rgb(15_61_58/0.65)] ring-1 ring-black/10">
         {ITEMS.map(({ to, label, icon: Icon, match }) => {
           const active = match.some((m) => (m === '/' ? pathname === '/' : pathname.startsWith(m)));
