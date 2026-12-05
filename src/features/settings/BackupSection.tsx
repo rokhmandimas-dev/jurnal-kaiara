@@ -4,6 +4,7 @@ import { AlertTriangle, ArchiveRestore, DownloadCloud, FileArchive } from 'lucid
 import { Card, CardHeader } from '../../components/ui/Card';
 import { Button } from '../../components/ui/Button';
 import { Modal } from '../../components/ui/Modal';
+import { ConfirmDialog } from '../../components/ui/ConfirmDialog';
 import { SelectField } from '../../components/ui/Field';
 import { useToast } from '../../components/ui/Toast';
 import { db, describeDbError } from '../../db';
@@ -13,7 +14,7 @@ import { SaveFileDialog, SaveFilePanel } from '../../components/files/SaveFilePa
 import { formatDateTime } from '../../lib/dates';
 import { fmtBytes } from '../../lib/format';
 import { hasRoomFor } from '../../lib/storage';
-import { applyBackup, BackupError, createBackup, markBackupDone, readBackup, summarize, type RestoreMode, type ValidatedBackup } from '../backup/backup';
+import { applyBackup, BackupError, createBackup, estimateBackup, LARGE_BACKUP_BYTES, markBackupDone, readBackup, summarize, type RestoreMode, type ValidatedBackup } from '../backup/backup';
 
 /**
  * Langkah 1: membuat file backup ZIP (tidak mengunduh dan tidak mengubah status backup).
@@ -36,6 +37,15 @@ export function BackupSection() {
   const fileRef = useRef<HTMLInputElement>(null);
   const [pending, setPending] = useState<{ backup: ValidatedBackup; fileName: string; fileSize: number } | null>(null);
   const [ready, setReady] = useState<File | null>(null);
+  const [confirmLarge, setConfirmLarge] = useState(false);
+  // Perkiraan saja (dari ukuran Blob & JSON) — ukuran pasti baru diketahui setelah file dibuat.
+  const estimate = useLiveQuery(() => estimateBackup().catch(() => null), []);
+  const large = !!estimate && estimate.totalBytes > LARGE_BACKUP_BYTES;
+
+  function onExportClick() {
+    if (large) setConfirmLarge(true);
+    else void onExport();
+  }
 
   async function onExport() {
     setBusy('Menyiapkan…');
@@ -73,8 +83,29 @@ export function BackupSection() {
         <p className="text-xs text-muted">
           Backup terakhir: <strong>{settings?.last ? formatDateTime(settings.last) : 'belum pernah'}</strong>
         </p>
+        {estimate && (
+          <div className="rounded-2xl bg-sand-100 p-3 text-xs" data-testid="backup-estimate">
+            <p>
+              Perkiraan ukuran backup: <strong>± {fmtBytes(estimate.totalBytes)}</strong>
+            </p>
+            <p className="text-muted">
+              Foto {estimate.photoCount} ({fmtBytes(estimate.photoBytes)}) · Video {estimate.videoCount} ({fmtBytes(estimate.videoBytes)}) · Data
+              catatan ≤ {fmtBytes(estimate.dataBytes)}. Ukuran sebenarnya baru diketahui setelah file dibuat.
+            </p>
+          </div>
+        )}
+        {large && (
+          <p className="flex gap-1.5 rounded-2xl border border-gold-300 bg-gold-50 p-3 text-xs" data-testid="backup-large-warning">
+            <AlertTriangle size={16} className="mt-0.5 shrink-0 text-gold-600" />
+            <span>
+              Backup ini besar (lebih dari {fmtBytes(LARGE_BACKUP_BYTES)}). Di iPhone/iPad atau HP dengan memori kecil, pembuatan dan
+              penyimpanan file bisa lambat atau gagal. Tutup aplikasi lain, pastikan ruang penyimpanan cukup, dan jangan tinggalkan
+              aplikasi selama proses berjalan.
+            </span>
+          </p>
+        )}
         <div className="flex flex-wrap gap-2">
-          <Button icon={<DownloadCloud size={18} />} onClick={onExport} disabled={!!busy}>
+          <Button icon={<DownloadCloud size={18} />} onClick={onExportClick} disabled={!!busy}>
             Buat backup ZIP
           </Button>
           <Button variant="secondary" icon={<ArchiveRestore size={18} />} onClick={() => fileRef.current?.click()} disabled={!!busy}>
@@ -98,6 +129,18 @@ export function BackupSection() {
           ]}
         />
       </div>
+      <ConfirmDialog
+        open={confirmLarge}
+        title="Backup berukuran besar"
+        message={`Perkiraan ukuran backup ± ${estimate ? fmtBytes(estimate.totalBytes) : '-'} (bukan ukuran pasti). Proses bisa memakan waktu dan memori. Tetap buat backup sekarang?`}
+        confirmLabel="Tetap buat backup"
+        danger={false}
+        onConfirm={() => {
+          setConfirmLarge(false);
+          void onExport();
+        }}
+        onCancel={() => setConfirmLarge(false)}
+      />
       {pending && <RestoreDialog pending={pending} onClose={() => setPending(null)} />}
       {ready && (
         <SaveFileDialog
@@ -218,6 +261,16 @@ function RestoreDialog({ pending, onClose }: { pending: { backup: ValidatedBacku
           </ul>
           {backup.data.profile[0] && <p className="mt-2 text-xs">Profil: <strong>{backup.data.profile[0].fullName}</strong></p>}
         </div>
+
+        {pending.fileSize > LARGE_BACKUP_BYTES && (
+          <p className="flex gap-1.5 rounded-2xl border border-gold-300 bg-gold-50 p-3 text-xs" data-testid="restore-large-warning">
+            <AlertTriangle size={16} className="mt-0.5 shrink-0 text-gold-600" />
+            <span>
+              File backup ini besar ({fmtBytes(pending.fileSize)}). Pemulihan bisa memakan waktu; jangan tutup atau tinggalkan aplikasi
+              sampai selesai. Jika gagal, data saat ini tidak diubah.
+            </span>
+          </p>
+        )}
 
         <fieldset className="space-y-2">
           <legend className="label">Cara memulihkan</legend>

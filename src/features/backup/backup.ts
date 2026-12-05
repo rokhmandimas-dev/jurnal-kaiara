@@ -10,8 +10,13 @@
  * Restore: seluruh isi divalidasi (struktur, versi, checksum, skema record, referensi media)
  * SEBELUM database disentuh. Penulisan dilakukan dalam satu transaksi IndexedDB, sehingga
  * bila gagal di tengah jalan, data lama tetap utuh (rollback otomatis).
+ *
+ * Memori: backup disusun dengan ZipWriter (Blob media asli dirangkai, tidak disalin) dan dibaca
+ * dengan ZipIndex (media = Blob.slice dari file backup). Checksum dihitung per potongan 4 MB.
+ * JSZip hanya dipakai sebagai cadangan untuk ZIP tak lazim (mis. dikemas ulang dengan ZIP64).
  */
 import JSZip from 'jszip';
+import { Crc32, digestBlob, readBlobBytes, sha256Hex, ZipIndex, ZipTooLargeError, ZipUnsupportedError, ZipWriter } from './zip';
 import { db } from '../../db';
 import { DATA_TABLES, DB_VERSION, type DataTableName } from '../../db/schema';
 import { SETTING_KEYS } from '../../db/settings';
@@ -52,7 +57,7 @@ export const BACKUP_FORMAT = 'jurnal-kaiara-backup';
  * v2 — menambah tabel `sleep` dan `stools`. Backup v1 tetap dapat dipulihkan (kedua tabel dianggap kosong).
  */
 export const BACKUP_FORMAT_VERSION = 2;
-export const APP_VERSION = '1.1.0';
+export const APP_VERSION = '1.2.0';
 
 /** Versi format backup saat sebuah tabel pertama kali disertakan. */
 const TABLE_SINCE_FORMAT: Partial<Record<DataTableName, number>> = { sleep: 2, stools: 2 };
@@ -112,18 +117,8 @@ const EXT: Record<string, string> = {
 };
 const extFor = (mime: string) => EXT[mime] ?? (mime.split('/')[1]?.replace(/[^a-z0-9]/gi, '').slice(0, 5) || 'bin');
 
-async function sha256(data: ArrayBuffer | Uint8Array): Promise<string> {
-  const buf = data instanceof Uint8Array ? data : new Uint8Array(data);
-  const digest = await crypto.subtle.digest('SHA-256', buf as BufferSource);
-  return Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, '0')).join('');
-}
-
+const sha256 = sha256Hex;
 const enc = new TextEncoder();
-
-async function blobBytes(b: Blob): Promise<Uint8Array> {
-  if (typeof b.arrayBuffer === 'function') return new Uint8Array(await b.arrayBuffer());
-  return new Uint8Array(await new Response(b).arrayBuffer());
-}
 
 export type Progress = (msg: string) => void;
 
@@ -138,48 +133,96 @@ export async function createBackup(onProgress: Progress = () => {}): Promise<{ b
     return { data, media };
   });
 
-  const zip = new JSZip();
+  const zip = new ZipWriter();
   const files: Record<string, string> = {};
   const counts: Record<string, number> = {};
 
-  for (const t of DATA_TABLES) {
-    const bytes = enc.encode(JSON.stringify(snapshot.data[t], null, 1));
-    const path = `data/${t}.json`;
-    zip.file(path, bytes, { compression: 'DEFLATE' });
-    files[path] = await sha256(bytes);
-    counts[t] = snapshot.data[t].length;
+  try {
+    for (const t of DATA_TABLES) {
+      const bytes = enc.encode(JSON.stringify(snapshot.data[t], null, 1));
+      const path = `data/${t}.json`;
+      await zip.addBytes(path, bytes);
+      files[path] = await sha256(bytes);
+      counts[t] = snapshot.data[t].length;
+    }
+
+    // Media: hanya checksum & CRC yang dihitung (per potongan). Blob aslinya dirangkai ke ZIP tanpa disalin.
+    const mediaMeta: MediaMetaWithFile[] = [];
+    let i = 0;
+    for (const m of snapshot.media) {
+      i++;
+      onProgress(`Menyiapkan media ${i}/${snapshot.media.length}…`);
+      const path = `media/${m.id}.${extFor(m.mime)}`;
+      const d = await digestBlob(m.blob, (done, total) =>
+        onProgress(`Menyiapkan media ${i}/${snapshot.media.length} (${Math.round((done / total) * 100)}%)…`),
+      );
+      zip.addBlob(path, m.blob, d.crc32);
+      files[path] = d.sha256;
+      mediaMeta.push({ id: m.id, kind: m.kind, mime: m.mime, name: m.name, size: d.size, createdAt: m.createdAt, file: path });
+    }
+    const metaBytes = enc.encode(JSON.stringify(mediaMeta, null, 1));
+    await zip.addBytes('data/media.json', metaBytes);
+    files['data/media.json'] = await sha256(metaBytes);
+    counts.media = mediaMeta.length;
+
+    const manifest: BackupManifest = {
+      format: BACKUP_FORMAT,
+      formatVersion: BACKUP_FORMAT_VERSION,
+      appVersion: APP_VERSION,
+      dbVersion: DB_VERSION,
+      createdAt: new Date().toISOString(),
+      counts,
+      files,
+    };
+    await zip.addBytes('manifest.json', enc.encode(JSON.stringify(manifest, null, 2)));
+
+    onProgress('Menyusun file ZIP…');
+    return { blob: zip.finish('application/zip'), manifest };
+  } catch (e) {
+    if (e instanceof ZipTooLargeError) throw new BackupError('Backup terlalu besar (lebih dari 4 GB). Kurangi video di jurnal lalu coba lagi.');
+    throw e;
   }
+}
 
-  const mediaMeta: MediaMetaWithFile[] = [];
-  let i = 0;
-  for (const m of snapshot.media) {
-    i++;
-    onProgress(`Menyiapkan media ${i}/${snapshot.media.length}…`);
-    const path = `media/${m.id}.${extFor(m.mime)}`;
-    const bytes = await blobBytes(m.blob);
-    zip.file(path, bytes, { compression: 'STORE', binary: true });
-    files[path] = await sha256(bytes);
-    mediaMeta.push({ id: m.id, kind: m.kind, mime: m.mime, name: m.name, size: bytes.byteLength, createdAt: m.createdAt, file: path });
-  }
-  const metaBytes = enc.encode(JSON.stringify(mediaMeta, null, 1));
-  zip.file('data/media.json', metaBytes, { compression: 'DEFLATE' });
-  files['data/media.json'] = await sha256(metaBytes);
-  counts.media = mediaMeta.length;
+/** Di atas ukuran ini pengguna diperingatkan (risiko memori di iPhone/iPad). */
+export const LARGE_BACKUP_BYTES = 400 * 1024 * 1024;
 
-  const manifest: BackupManifest = {
-    format: BACKUP_FORMAT,
-    formatVersion: BACKUP_FORMAT_VERSION,
-    appVersion: APP_VERSION,
-    dbVersion: DB_VERSION,
-    createdAt: new Date().toISOString(),
-    counts,
-    files,
-  };
-  zip.file('manifest.json', JSON.stringify(manifest, null, 2), { compression: 'DEFLATE' });
+export interface BackupEstimate {
+  /** Perkiraan ukuran file ZIP (bukan ukuran pasti). */
+  totalBytes: number;
+  /** Data catatan (JSON) sebelum kompresi — batas atas. */
+  dataBytes: number;
+  photoBytes: number;
+  videoBytes: number;
+  photoCount: number;
+  videoCount: number;
+}
 
-  onProgress('Membuat file ZIP…');
-  const u8 = await zip.generateAsync({ type: 'uint8array', streamFiles: true });
-  return { blob: new Blob([u8 as BlobPart], { type: 'application/zip' }), manifest };
+/**
+ * Perkiraan ukuran backup tanpa membaca isi media (hanya ukuran Blob).
+ * Data JSON dihitung tanpa kompresi, jadi ukuran sebenarnya biasanya sedikit lebih kecil.
+ */
+export async function estimateBackup(): Promise<BackupEstimate> {
+  return db.transaction('r', [...DATA_TABLES.map((t) => db.table(t)), db.media], async () => {
+    let dataBytes = 0;
+    let entries = DATA_TABLES.length + 2;
+    for (const t of DATA_TABLES) dataBytes += enc.encode(JSON.stringify(await db.table(t).toArray(), null, 1)).byteLength;
+    let photoBytes = 0, videoBytes = 0, photoCount = 0, videoCount = 0;
+    await db.media.each((m) => {
+      const size = m.blob?.size ?? m.size ?? 0;
+      entries++;
+      dataBytes += 260; // metadata media.json + entri manifest
+      if (m.kind === 'video') {
+        videoBytes += size;
+        videoCount++;
+      } else {
+        photoBytes += size;
+        photoCount++;
+      }
+    });
+    const zipOverhead = entries * 140 + 22;
+    return { totalBytes: dataBytes + photoBytes + videoBytes + zipOverhead, dataBytes, photoBytes, videoBytes, photoCount, videoCount };
+  });
 }
 
 export async function markBackupDone(): Promise<void> {
@@ -222,10 +265,72 @@ function validSettingValue(s: SettingRecord): boolean {
   return ['string', 'number', 'boolean'].includes(typeof s.value);
 }
 
-async function readJson(zip: JSZip, path: string, expectedHash: string | undefined): Promise<unknown> {
-  const f = zip.file(path);
-  if (!f) throw new BackupError(`File "${path}" tidak ada di dalam backup.`);
-  const bytes = await f.async('uint8array');
+/** Akses isi ZIP: hemat memori (ZipIndex) atau cadangan JSZip (seluruh file dimuat). */
+interface Archive {
+  has(path: string): boolean;
+  bytes(path: string): Promise<Uint8Array>;
+  media(path: string, mime: string, onChunk?: (done: number, total: number) => void): Promise<{ blob: Blob; sha256: string; size: number }>;
+}
+
+function indexArchive(idx: ZipIndex): Archive {
+  const crcOf = (path: string) => idx.entry(path)!.crc >>> 0;
+  return {
+    has: (path) => idx.has(path),
+    async bytes(path) {
+      let bytes: Uint8Array;
+      try {
+        bytes = await readBlobBytes(await idx.blob(path));
+      } catch {
+        throw new BackupError(`File "${path}" rusak dan tidak dapat dibaca.`);
+      }
+      if (new Crc32().update(bytes).digest() !== crcOf(path)) throw new BackupError(`File "${path}" rusak (CRC tidak cocok).`);
+      return bytes;
+    },
+    async media(path, mime, onChunk) {
+      let blob: Blob;
+      let d: Awaited<ReturnType<typeof digestBlob>>;
+      try {
+        blob = await idx.blob(path, mime); // STORE: potongan file backup, tanpa salinan
+        d = await digestBlob(blob, onChunk);
+      } catch {
+        throw new BackupError(`File media "${path}" rusak dan tidak dapat dibaca.`);
+      }
+      if (d.crc32 !== crcOf(path)) throw new BackupError(`File media "${path}" rusak (CRC tidak cocok).`);
+      return { blob, sha256: d.sha256, size: d.size };
+    },
+  };
+}
+
+function jszipArchive(zip: JSZip): Archive {
+  return {
+    has: (path) => !!zip.file(path),
+    bytes: (path) => zip.file(path)!.async('uint8array'),
+    async media(path, mime) {
+      const bytes = await zip.file(path)!.async('uint8array');
+      return { blob: new Blob([bytes as BlobPart], { type: mime }), sha256: await sha256(bytes), size: bytes.byteLength };
+    },
+  };
+}
+
+async function openArchive(file: Blob): Promise<Archive> {
+  try {
+    const idx = await ZipIndex.open(file);
+    const needsInflate = [...idx.entries.values()].some((e) => e.method === 8);
+    if (!needsInflate || typeof DecompressionStream !== 'undefined') return indexArchive(idx);
+  } catch (e) {
+    if (!(e instanceof ZipUnsupportedError)) throw new BackupError('File backup tidak dapat dibaca. Coba pilih ulang filenya.');
+  }
+  // Cadangan untuk ZIP tak lazim: memuat seluruh file ke memori (perilaku lama).
+  try {
+    return jszipArchive(await JSZip.loadAsync(await readBlobBytes(file), { checkCRC32: true }));
+  } catch {
+    throw new BackupError('File bukan arsip ZIP yang valid atau sudah rusak.');
+  }
+}
+
+async function readJson(zip: Archive, path: string, expectedHash: string | undefined): Promise<unknown> {
+  if (!zip.has(path)) throw new BackupError(`File "${path}" tidak ada di dalam backup.`);
+  const bytes = await zip.bytes(path);
   if (expectedHash !== undefined && (await sha256(bytes)) !== expectedHash)
     throw new BackupError(`File "${path}" rusak (checksum tidak cocok).`);
   try {
@@ -238,12 +343,7 @@ async function readJson(zip: JSZip, path: string, expectedHash: string | undefin
 /** Membaca & memvalidasi file backup. Tidak mengubah database sama sekali. */
 export async function readBackup(file: Blob, onProgress: Progress = () => {}): Promise<ValidatedBackup> {
   onProgress('Membuka file ZIP…');
-  let zip: JSZip;
-  try {
-    zip = await JSZip.loadAsync(await blobBytes(file), { checkCRC32: true });
-  } catch {
-    throw new BackupError('File bukan arsip ZIP yang valid atau sudah rusak.');
-  }
+  const zip = await openArchive(file);
 
   const manifestRaw = await readJson(zip, 'manifest.json', undefined).catch((e) => {
     throw e instanceof BackupError && e.message.includes('tidak ada')
@@ -266,7 +366,7 @@ export async function readBackup(file: Blob, onProgress: Progress = () => {}): P
   // Setiap file yang tercantum harus ada (tidak ada file yang hilang).
   for (const path of Object.keys(manifest.files)) {
     if (!/^(data\/[a-z]+\.json|media\/[A-Za-z0-9_-]+\.[a-z0-9]+)$/.test(path)) throw new BackupError(`Nama file tidak valid di manifest: ${path}`);
-    if (!zip.file(path)) throw new BackupError(`File "${path}" hilang dari backup.`);
+    if (!zip.has(path)) throw new BackupError(`File "${path}" hilang dari backup.`);
   }
 
   onProgress('Memvalidasi data…');
@@ -316,11 +416,14 @@ export async function readBackup(file: Blob, onProgress: Progress = () => {}): P
     if (!r.ok) throw new BackupError(`Metadata media ke-${i} tidak valid: ${firstError(r.errors)}`);
     const path = (raw as { file?: unknown }).file;
     if (typeof path !== 'string' || !manifest.files[path]) throw new BackupError(`File media ke-${i} tidak tercatat di manifest.`);
-    const bytes = await zip.file(path)!.async('uint8array');
-    if ((await sha256(bytes)) !== manifest.files[path]) throw new BackupError(`File media "${path}" rusak (checksum tidak cocok).`);
-    if (bytes.byteLength !== r.value.size) throw new BackupError(`Ukuran media "${path}" tidak sesuai.`);
-    media.push({ ...r.value, blob: new Blob([bytes as BlobPart], { type: r.value.mime }) });
-    totalMediaBytes += bytes.byteLength;
+    const n = i;
+    const got = await zip.media(path, r.value.mime, (done, total) =>
+      onProgress(`Memeriksa media ${n}/${metaRaw.length} (${Math.round((done / total) * 100)}%)…`),
+    );
+    if (got.sha256 !== manifest.files[path]) throw new BackupError(`File media "${path}" rusak (checksum tidak cocok).`);
+    if (got.size !== r.value.size) throw new BackupError(`Ukuran media "${path}" tidak sesuai.`);
+    media.push({ ...r.value, blob: got.blob });
+    totalMediaBytes += got.size;
   }
 
   // Integritas referensi: semua media yang dirujuk harus ada.
