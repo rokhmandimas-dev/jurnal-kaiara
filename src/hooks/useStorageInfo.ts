@@ -7,6 +7,8 @@ export function useStorageInfo(deps: unknown[] = []) {
     getStorageInfo().then(setInfo).catch(() => setInfo(null));
   }, []);
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  useEffect(refresh, deps);
+  useEffect(() => {
+    refresh();
+  }, deps);
   return { info, refresh };
 }

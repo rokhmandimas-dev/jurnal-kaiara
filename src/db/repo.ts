@@ -26,7 +26,8 @@ type WithMedia = { id: string; mediaIds: string[]; createdAt: string; updatedAt:
  * record, media baru, dan penghapusan media lama dilakukan dalam satu transaksi.
  */
 export async function saveRecord<T extends WithMedia>(
-  table: Table<T, string>,
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  table: Table<T, string, any>,
   draft: Omit<T, 'id' | 'createdAt' | 'updatedAt' | 'mediaIds'> & Partial<WithMedia>,
   validate: (input: unknown) => Result<T>,
   media: MediaChanges = noMediaChanges,
@@ -50,7 +51,8 @@ export async function saveRecord<T extends WithMedia>(
   return res.value;
 }
 
-export async function deleteRecord<T extends WithMedia>(table: Table<T, string>, id: string): Promise<void> {
+export async function deleteRecord<T extends WithMedia>(// eslint-disable-next-line @typescript-eslint/no-explicit-any
+  table: Table<T, string, any>, id: string): Promise<void> {
   await db.transaction('rw', table, db.media, async () => {
     const rec = await table.get(id);
     if (!rec) return;
@@ -61,7 +63,8 @@ export async function deleteRecord<T extends WithMedia>(table: Table<T, string>,
 
 /** Simpan record tanpa media (mis. pertumbuhan). */
 export async function saveSimple<T extends { id: string; createdAt: string; updatedAt: string }>(
-  table: Table<T, string>,
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  table: Table<T, string, any>,
   draft: Omit<T, 'id' | 'createdAt' | 'updatedAt'> & Partial<Pick<T, 'id' | 'createdAt'>>,
   validate: (input: unknown) => Result<T>,
 ): Promise<T> {

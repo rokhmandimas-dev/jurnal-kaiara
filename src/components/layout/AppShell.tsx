@@ -5,7 +5,9 @@ import { OfflineBanner, UpdatePrompt } from './StatusBanners';
 
 export function AppShell() {
   const { pathname } = useLocation();
-  useEffect(() => window.scrollTo(0, 0), [pathname]);
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [pathname]);
   return (
     <div className="min-h-dvh">
       <OfflineBanner />
