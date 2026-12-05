@@ -6,7 +6,7 @@ export function ProfileAvatar({ mediaId, name, size = 'md', blob }: { mediaId?: 
   const url = useObjectUrl(blob ?? rec?.blob);
   const dim = size === 'lg' ? 'h-28 w-28' : size === 'md' ? 'h-16 w-16' : 'h-10 w-10';
   return (
-    <div className={`${dim} shrink-0 overflow-hidden rounded-full bg-clay-100 ring-4 ring-gold-300/70`}>
+    <div className={`${dim} shrink-0 overflow-hidden rounded-full bg-tile-strong ring-4 ring-gold-300/70`}>
       {url ? (
         <img src={url} alt={`Foto ${name}`} className="h-full w-full object-cover" />
       ) : (

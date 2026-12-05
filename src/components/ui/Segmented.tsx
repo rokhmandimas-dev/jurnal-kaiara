@@ -10,7 +10,7 @@ export function Segmented<T extends string>({
   ariaLabel: string;
 }) {
   return (
-    <div role="tablist" aria-label={ariaLabel} className="flex gap-1 overflow-x-auto rounded-full border border-sand-200 bg-sand-50/80 p-1">
+    <div role="tablist" aria-label={ariaLabel} className="flex gap-1 overflow-x-auto rounded-full border border-cream-200 bg-tile-strong p-1">
       {options.map((o) => (
         <button
           key={o.value}

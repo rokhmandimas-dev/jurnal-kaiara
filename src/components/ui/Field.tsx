@@ -48,7 +48,7 @@ export function TextField({
       <input
         id={id}
         type={type}
-        className={`input ${base.error ? 'border-clay-300' : ''}`}
+        className={`input ${base.error ? 'border-bordo-300' : ''}`}
         value={value}
         placeholder={placeholder}
         list={list}
@@ -77,7 +77,7 @@ export function DecimalField({
           type="text"
           inputMode="decimal"
           autoComplete="off"
-          className={`input ${unit ? 'pr-12' : ''} ${base.error ? 'border-clay-300' : ''}`}
+          className={`input ${unit ? 'pr-12' : ''} ${base.error ? 'border-bordo-300' : ''}`}
           value={value}
           placeholder={placeholder}
           aria-invalid={!!base.error}
@@ -130,7 +130,7 @@ export function TextAreaField({
     <Wrap {...base} id={id}>
       <textarea
         id={id}
-        className={`input resize-y ${base.error ? 'border-clay-300' : ''}`}
+        className={`input resize-y ${base.error ? 'border-bordo-300' : ''}`}
         rows={rows}
         value={value}
         maxLength={maxLength}

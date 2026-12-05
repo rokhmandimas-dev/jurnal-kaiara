@@ -212,7 +212,7 @@ function Calendar({
               {d.getDate()}
               <span className="mt-0.5 flex h-1.5 gap-0.5">
                 {list && <span className={`h-1.5 w-1.5 rounded-full ${isSel ? 'bg-gold-400' : 'bg-forest-400'}`} />}
-                {hasReaction && <span className={`h-1.5 w-1.5 rounded-full ${isSel ? 'bg-clay-300' : 'bg-clay-400'}`} />}
+                {hasReaction && <span className={`h-1.5 w-1.5 rounded-full ${isSel ? 'bg-bordo-200' : 'bg-bordo-300'}`} />}
               </span>
             </button>
           );
@@ -223,7 +223,7 @@ function Calendar({
           <span className="h-1.5 w-1.5 rounded-full bg-forest-400" /> Ada catatan
         </span>
         <span className="flex items-center gap-1">
-          <span className="h-1.5 w-1.5 rounded-full bg-clay-500" /> Ada reaksi teramati
+          <span className="h-1.5 w-1.5 rounded-full bg-bordo-300" /> Ada reaksi teramati
         </span>
       </p>
     </Card>
@@ -267,7 +267,7 @@ function MealCard({ meal: m, onEdit, onDelete }: { meal: MealEntry; onEdit: () =
         {m.amountEaten && <Info label="Dihabiskan" value={m.amountEaten} />}
       </dl>
       {m.reaction && (
-        <p className="mt-2 flex gap-1.5 rounded-2xl bg-clay-50 px-3 py-2 text-sm text-clay-600">
+        <p className="mt-2 flex gap-1.5 rounded-2xl bg-danger-soft text-on-danger-soft px-3 py-2 text-sm">
           <AlertTriangle size={16} className="mt-0.5 shrink-0" />
           <span>
             <strong>Reaksi teramati:</strong> {m.reaction}
@@ -328,7 +328,7 @@ function IngredientView({ meals }: { meals: MealEntry[] }) {
               </p>
             </div>
             {h.reactionDates.length > 0 && (
-              <Badge className="bg-clay-100 text-clay-600">
+              <Badge className="bg-danger-soft text-on-danger-soft">
                 <AlertTriangle size={12} /> reaksi {h.reactionDates.length}×
               </Badge>
             )}

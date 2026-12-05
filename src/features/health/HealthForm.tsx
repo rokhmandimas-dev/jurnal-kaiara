@@ -85,7 +85,7 @@ export function HealthForm({ item, onClose }: { item: HealthEntry | null; onClos
           <legend className="label">Obat / suplemen</legend>
           <div className="space-y-2">
             {meds.map((m, i) => (
-              <div key={i} className="rounded-2xl border border-sand-200 bg-sand-50 p-2.5">
+              <div key={i} className="rounded-2xl border border-cream-200 bg-tile p-2.5">
                 <div className="flex gap-2">
                   <input className="input flex-1" aria-label={`Nama obat ${i + 1}`} placeholder="Nama obat/suplemen" value={m.name} maxLength={200} onChange={(e) => setMed(i, { name: e.target.value })} />
                   <button type="button" aria-label="Hapus obat" className="rounded-lg px-2 text-muted hover:bg-sand-100" onClick={() => set('medications')(meds.filter((_, j) => j !== i))}>

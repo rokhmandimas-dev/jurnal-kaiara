@@ -27,7 +27,7 @@ export function DataSafetyBanner() {
   return (
     <div className="space-y-2">
       {lowStorage && info && (
-        <Link to="/pengaturan" className="flex items-start gap-3 rounded-2xl border border-clay-200 bg-clay-50 p-3.5 text-sm text-clay-700">
+        <Link to="/pengaturan" className="flex items-start gap-3 rounded-2xl border border-bordo-200 bg-danger-soft text-on-danger-soft p-3.5 text-sm">
           <HardDrive size={20} className="mt-0.5 shrink-0" />
           <span>
             <strong>Ruang penyimpanan hampir penuh</strong> ({fmtBytes(info.usage)} dari {fmtBytes(info.quota)}). Buat backup dan

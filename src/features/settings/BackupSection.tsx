@@ -167,8 +167,8 @@ function RestoreDialog({ pending, onClose }: { pending: { backup: ValidatedBacku
 
         <fieldset className="space-y-2">
           <legend className="label">Cara memulihkan</legend>
-          <label className={`flex gap-3 rounded-2xl border p-3 ${mode === 'replace' ? 'border-clay-400 bg-clay-50' : 'border-sand-200'}`}>
-            <input type="radio" name="mode" checked={mode === 'replace'} onChange={() => setMode('replace')} className="mt-1 accent-clay-500" />
+          <label className={`flex gap-3 rounded-2xl border p-3 ${mode === 'replace' ? 'border-bordo-300 bg-danger-soft' : 'border-sand-200'}`}>
+            <input type="radio" name="mode" checked={mode === 'replace'} onChange={() => setMode('replace')} className="mt-1 accent-danger" />
             <span>
               <strong>Ganti semua data</strong>
               <span className="block text-xs text-muted">Seluruh data di perangkat ini dihapus dan diganti isi backup.</span>

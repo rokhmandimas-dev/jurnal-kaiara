@@ -31,10 +31,10 @@ export const milestoneCategoryLabel = (c: MilestoneCategory) =>
   MILESTONE_CATEGORIES.find((x) => x.value === c)?.label ?? c;
 
 export const VACCINE_STATUSES: { value: VaccineStatus; label: string; color: string }[] = [
-  { value: 'belum', label: 'Belum diberikan', color: 'bg-sand-200/70 text-sand-700' },
+  { value: 'belum', label: 'Belum diberikan', color: 'bg-tile-strong text-sand-700' },
   { value: 'terjadwal', label: 'Terjadwal', color: 'bg-gold-100 text-gold-700' },
   { value: 'sudah', label: 'Sudah diberikan', color: 'bg-forest-50 text-forest-500' },
-  { value: 'terlewat', label: 'Terlewat', color: 'bg-clay-100 text-clay-700' },
+  { value: 'terlewat', label: 'Terlewat', color: 'bg-danger-soft text-on-danger-soft' },
 ];
 
 /** Hanya saran nama untuk mempercepat pengetikan — BUKAN jadwal. */

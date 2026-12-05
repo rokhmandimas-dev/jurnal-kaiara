@@ -22,7 +22,7 @@ export function CardHeader({
   return (
     <div className="mb-3 flex items-center justify-between gap-2">
       <h2 className="flex items-center gap-2.5 font-display text-[17px] font-semibold tracking-tight text-ink">
-        {icon && <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gold-100 text-forest-500 [&>svg]:h-[17px] [&>svg]:w-[17px]">{icon}</span>}
+        {icon && <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-tile-strong text-forest-500 [&>svg]:h-[17px] [&>svg]:w-[17px]">{icon}</span>}
         {title}
       </h2>
       {action}

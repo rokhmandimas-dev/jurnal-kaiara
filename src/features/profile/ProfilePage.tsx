@@ -42,7 +42,7 @@ export default function ProfilePage() {
             <ProfileAvatar mediaId={profile.photoMediaId} name={profile.nickname || profile.fullName} size="lg" />
             <h2 className="display mt-3 text-2xl">{profile.fullName}</h2>
             {profile.nickname && <p className="font-display italic text-clay-600">“{profile.nickname}”</p>}
-            <p className="mt-2 rounded-full bg-gold-100 px-3 py-1 text-sm font-semibold text-forest-600">{formatAge(ageParts(profile.birthDate))}</p>
+            <p className="mt-2 rounded-full bg-tile-strong px-3 py-1 text-sm font-semibold text-forest-600">{formatAge(ageParts(profile.birthDate))}</p>
           </Card>
           <Card>
             <dl className="divide-y divide-line">

@@ -3,7 +3,7 @@ import { AlertTriangle } from 'lucide-react';
 export function DatabaseErrorScreen({ message }: { message: string }) {
   return (
     <div className="mx-auto flex min-h-dvh max-w-md flex-col items-center justify-center p-6 text-center">
-      <div className="mb-4 rounded-full bg-clay-100 p-4 text-clay-600">
+      <div className="mb-4 rounded-full bg-danger-soft text-on-danger-soft p-4">
         <AlertTriangle size={32} />
       </div>
       <h1 className="display text-2xl">Database lokal tidak dapat dibuka</h1>

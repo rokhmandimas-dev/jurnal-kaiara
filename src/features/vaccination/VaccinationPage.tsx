@@ -126,7 +126,7 @@ export default function VaccinationPage() {
                         <UserRound size={15} /> {v.provider}
                       </p>
                     )}
-                    {v.reaction && <p className="rounded-2xl bg-clay-50 px-3 py-2 text-clay-600">Reaksi: {v.reaction}</p>}
+                    {v.reaction && <p className="rounded-2xl bg-danger-soft text-on-danger-soft px-3 py-2">Reaksi: {v.reaction}</p>}
                     {v.nextDoseDate && <p>Dosis berikutnya: <strong>{formatDate(v.nextDoseDate, 'd MMMM yyyy')}</strong></p>}
                     {v.notes && <p className="whitespace-pre-wrap text-ink/80">{v.notes}</p>}
                     <MediaStrip ids={v.mediaIds} />

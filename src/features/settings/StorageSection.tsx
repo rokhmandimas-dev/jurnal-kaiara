@@ -25,7 +25,7 @@ export function StorageSection() {
           yang dikirim ke server, analitik, atau layanan AI.
         </p>
         {info?.supported ? (
-          <div className={`rounded-2xl p-3 ${info.ratio >= STORAGE_WARN_RATIO ? 'bg-clay-100 text-clay-600' : 'bg-sand-50'}`}>
+          <div className={`rounded-2xl p-3 ${info.ratio >= STORAGE_WARN_RATIO ? 'bg-danger-soft text-on-danger-soft' : 'bg-tile'}`}>
             <div className="flex justify-between text-xs font-semibold">
               <span>Terpakai</span>
               <span>
@@ -45,7 +45,7 @@ export function StorageSection() {
             <ShieldCheck size={18} className="shrink-0" /> Penyimpanan permanen aktif — browser tidak akan menghapus data otomatis saat ruang menipis.
           </p>
         ) : (
-          <div className="rounded-2xl bg-sand-50 p-3">
+          <div className="rounded-2xl bg-tile p-3">
             <p className="flex items-start gap-2 text-sand-600">
               <ShieldAlert size={18} className="mt-0.5 shrink-0" />
               Penyimpanan belum permanen. Browser dapat menghapus data bila ruang perangkat penuh.
@@ -64,7 +64,7 @@ export function StorageSection() {
             </Button>
           </div>
         )}
-        <div className="rounded-2xl border border-clay-200 bg-clay-50 p-3 text-xs text-clay-600">
+        <div className="rounded-2xl border border-bordo-200 bg-danger-soft text-on-danger-soft p-3 text-xs">
           <strong>Penting:</strong> menghapus data situs/cache browser, menghapus instalasi aplikasi, atau mereset ponsel akan
           menghapus seluruh jurnal. Buat backup ZIP secara berkala dan simpan di tempat lain (mis. penyimpanan pribadi Anda).
         </div>
@@ -81,7 +81,7 @@ export function StorageSection() {
             Periksa media tak terpakai
           </Button>
           {orphans && orphans.ids.length > 0 && (
-            <div className="mt-2 flex items-center justify-between gap-2 rounded-2xl bg-sand-50 p-2 text-xs">
+            <div className="mt-2 flex items-center justify-between gap-2 rounded-2xl bg-tile p-2 text-xs">
               <span>
                 {orphans.ids.length} media tidak dipakai catatan mana pun ({fmtBytes(orphans.bytes)}).
               </span>

@@ -116,7 +116,7 @@ export default function DashboardPage() {
             {upcoming.map((u) => {
               const days = differenceInCalendarDays(parseISO(u.date), new Date());
               return (
-                <li key={u.record.id + u.kind} className="flex items-center justify-between rounded-2xl border border-sand-200 bg-sand-50 px-3.5 py-2.5">
+                <li key={u.record.id + u.kind} className="flex items-center justify-between rounded-2xl border border-cream-200 bg-tile px-3.5 py-2.5">
                   <div>
                     <p className="font-semibold">
                       {u.record.name}
@@ -144,7 +144,7 @@ export default function DashboardPage() {
             <MiniStat label="Catatan makan" value={meals.length} />
             <MiniStat label="Hari tercatat" value={mealDays} />
             <MiniStat label="Bahan berbeda" value={newFoods.size} />
-            {reactions > 0 && <p className="col-span-3 rounded-2xl bg-clay-50 px-3 py-2 text-left text-xs font-semibold text-clay-600">{reactions} catatan dengan reaksi teramati — lihat detail di MPASI.</p>}
+            {reactions > 0 && <p className="col-span-3 rounded-2xl bg-danger-soft text-on-danger-soft px-3 py-2 text-left text-xs font-semibold">{reactions} catatan dengan reaksi teramati — lihat detail di MPASI.</p>}
           </div>
         )}
       </Card>
@@ -156,7 +156,7 @@ export default function DashboardPage() {
         ) : (
           <ul className="space-y-2">
             {health.map((h) => (
-              <li key={h.id} className="rounded-2xl border-l-4 border-clay-400 bg-sand-50 px-3.5 py-2.5">
+              <li key={h.id} className="rounded-2xl border-l-4 border-clay-400 bg-tile px-3.5 py-2.5">
                 <p className="text-xs text-muted">{formatDate(h.date)}{h.temperatureC !== undefined && ` · ${fmtNum(h.temperatureC, 1)} °C`}</p>
                 <p className="line-clamp-2 text-sm font-semibold">{h.symptoms}</p>
               </li>
@@ -172,7 +172,7 @@ export default function DashboardPage() {
         ) : (
           <ul className="space-y-2">
             {milestones.slice(0, 3).map((m) => (
-              <li key={m.id} className="flex items-center justify-between gap-2 rounded-2xl bg-sand-50 px-3.5 py-2.5">
+              <li key={m.id} className="flex items-center justify-between gap-2 rounded-2xl bg-tile px-3.5 py-2.5">
                 <span aria-hidden className="h-2 w-2 shrink-0 rounded-full bg-gold-400" />
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm font-semibold">{m.title}</p>
@@ -190,7 +190,7 @@ export default function DashboardPage() {
 
 function Stat({ label, value, unit, date, digits = 2 }: { label: string; value?: number; unit: string; date?: string; digits?: number }) {
   return (
-    <div className="rounded-2xl border border-sand-200/70 bg-sand-50 px-3.5 py-3">
+    <div className="rounded-2xl border border-cream-200/70 bg-tile px-3.5 py-3">
       <p className="text-[11px] font-bold uppercase tracking-wider text-clay-600">{label}</p>
       {value === undefined ? (
         <p className="text-sm text-muted/80">Belum ada</p>

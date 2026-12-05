@@ -4,7 +4,7 @@ import { describeZ } from './who/zscore';
 const TONES = {
   ok: 'bg-forest-50 text-forest-500',
   watch: 'bg-gold-100 text-gold-700',
-  alert: 'bg-clay-100 text-clay-700',
+  alert: 'bg-danger-soft text-on-danger-soft',
 };
 
 export function ZScoreBadge({ label, z }: { label: string; z: number | null | undefined }) {

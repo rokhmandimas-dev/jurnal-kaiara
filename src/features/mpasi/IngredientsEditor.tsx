@@ -23,7 +23,7 @@ export function IngredientsEditor({
       <legend className="label">Bahan makanan</legend>
       <div className="space-y-2">
         {value.map((ing, i) => (
-          <div key={i} className="rounded-2xl border border-sand-200 bg-sand-50 p-2.5">
+          <div key={i} className="rounded-2xl border border-cream-200 bg-tile p-2.5">
             <div className="flex gap-2">
               <input
                 className="input flex-1"

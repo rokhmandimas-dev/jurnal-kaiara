@@ -4,17 +4,33 @@
  * ─────────────────────────────────────────────────────────────
  *  Jurnal Kaiara — Design System "Earthy Botanical"
  * ─────────────────────────────────────────────────────────────
- *  Empat warna merek (jangan diubah tanpa memperbarui seluruh ramp):
- *    Deep Forest      #0F3D3A  → forest-500  (teks utama, navigasi, header, tombol primer)
- *    Golden Hour      #F4B13B  → gold-400    (highlight, elemen interaktif aktif, fokus)
- *    Terracotta Clay  #E0745E  → clay-400    (label, penanda, aksen sekunder)
- *    Warm Sand        #F2E6D6  → sand-100    (latar utama)
+ *  Enam warna merek ("Green" #0F3D3A identik dengan Deep Forest → satu token):
  *
- *  Aturan kontras (WCAG, dihitung):
- *    - Teks di atas Golden Hour SELALU Deep Forest (6,40:1). Teks putih di atas emas = 1,88:1 → DILARANG.
- *    - Putih di atas Terracotta mentah = 3,08:1 → hanya dekorasi. Tombol bahaya memakai clay-500 (5,06:1).
- *    - Teks Terracotta memakai clay-600/700; teks emas memakai gold-700.
- *    - Deep Forest di atas Warm Sand = 9,76:1; muted di atas sand = 4,94:1.
+ *  Warna            Hex      Ramp        Peran
+ *  Deep Forest      #0F3D3A  forest-500  IDENTITAS: teks utama (ink), navigasi & hero (strong),
+ *                                        tombol primer (primary), status positif
+ *  Warm Sand        #F2E6D6  sand-100    FONDASI: latar aplikasi (canvas), garis, badge netral
+ *  Cream            #F5DABF  cream-100   FONDASI: permukaan sekunder (tile, tile-strong), teks di atas
+ *                                        Deep Forest (on-strong)
+ *  Golden Hour      #F4B13B  gold-400    AKSEN INTERAKTIF: pilihan aktif, navigasi aktif, fokus,
+ *                                        tombol lembut, sorotan jadwal
+ *  Terracotta Clay  #E0745E  clay-400    AKSEN HANGAT: label kecil (eyebrow), tautan "Lihat",
+ *                                        penanda timeline, garis data anak di grafik
+ *  Bordo            #6C151E  bordo-500   AKSEN KONTRAS (selektif): HANYA tindakan berisiko & peringatan —
+ *                                        tombol hapus/ganti data (danger), toast galat, status "Terlewat",
+ *                                        z-score di luar ±3 SD, reaksi makanan/vaksin, ruang hampir penuh
+ *
+ *  Aturan pemakaian:
+ *    - Halaman normal memakai paling banyak 5 warna; Bordo muncul hanya bila ada kondisi peringatan.
+ *    - Komponen memakai token semantik (ink, muted, canvas, paper, tile, strong, primary, on-gold,
+ *      danger, danger-soft, …); ramp mentah hanya untuk nuansa dekoratif.
+ *
+ *  Kontras (WCAG, dihitung):
+ *    - Teks di atas Golden Hour SELALU Deep Forest (6,40:1). Putih di atas emas = 1,88:1 → DILARANG.
+ *    - Putih di atas Bordo = 11,9:1; Bordo di atas danger-soft = 10,0:1; Cream di atas Deep Forest = 8,96:1.
+ *    - Deep Forest di atas Cream = 8,96:1; muted #4E5F58 di atas Cream = 5,05:1, di atas Sand = 5,5:1.
+ *    - Terracotta mentah hanya dekorasi; teksnya clay-600 (5,6:1 di atas tile).
+ * ─────────────────────────────────────────────────────────────
  */
 
 @font-face {
@@ -38,22 +54,26 @@
 
   /* Token semantik */
   --color-ink: #0f3d3a;        /* teks utama = Deep Forest */
-  --color-muted: #55665f;      /* teks sekunder (4,9:1 di atas sand) */
+  --color-muted: #4e5f58;      /* teks sekunder (≥5:1 di atas sand & cream) */
   --color-paper: #fbf7f0;      /* permukaan kartu */
   --color-line: #e3d4be;       /* garis & border */
   --color-canvas: #f2e6d6;     /* latar aplikasi = Warm Sand */
   --color-field: #fffdf9;      /* latar input */
+  --color-tile: #faebdb;       /* permukaan sekunder di dalam kartu (cream-50) */
+  --color-tile-strong: #f5dabf;/* Cream merek: track segmented, gelembung ikon, badge netral */
 
   /* Peran (berubah nilai di mode gelap) */
   --color-strong: #0f3d3a;         /* permukaan tegas: navigasi, hero, toast */
-  --color-on-strong: #f8f1e7;      /* teks di atas strong */
-  --color-on-strong-muted: #e8d6be;
+  --color-on-strong: #f5dabf;      /* teks di atas strong = Cream */
+  --color-on-strong-muted: #d9bfa3;
   --color-primary: #0f3d3a;        /* tombol primer & pilihan aktif */
   --color-primary-hover: #0b3230;
   --color-on-primary: #f8f1e7;
   --color-on-gold: #0f3d3a;        /* teks di atas Golden Hour: selalu Deep Forest */
-  --color-danger: #b4503b;         /* tombol bahaya, putih 5,06:1 */
-  --color-danger-hover: #9e3f2c;
+  --color-danger: #6c151e;         /* Bordo: tombol bahaya & galat, putih 11,9:1 */
+  --color-danger-hover: #57101a;
+  --color-danger-soft: #f8e8e6;    /* latar peringatan */
+  --color-on-danger-soft: #6c151e; /* teks peringatan, 10:1 */
 
   /* Deep Forest */
   --color-forest-50: #e9f0ee;
@@ -87,6 +107,21 @@
   --color-clay-600: #9e3f2c;
   --color-clay-700: #7e3122;
 
+  /* Cream */
+  --color-cream-50: #faebdb;
+  --color-cream-100: #f5dabf;
+  --color-cream-200: #edc7a2;
+  --color-cream-300: #dfae82;
+
+  /* Bordo */
+  --color-bordo-50: #f8e8e6;
+  --color-bordo-100: #f0d0cf;
+  --color-bordo-200: #dda0a3;
+  --color-bordo-300: #b9545e;
+  --color-bordo-500: #6c151e;
+  --color-bordo-600: #57101a;
+  --color-bordo-700: #420b12;
+
   /* Warm Sand */
   --color-sand-50: #f8f1e7;
   --color-sand-100: #f2e6d6;
@@ -103,10 +138,11 @@
 
 /*
  * ─────────────────────────────────────────────────────────────
- *  Mode gelap — palet yang sama, peran dibalik:
+ *  Mode gelap — enam warna yang sama, peran dibalik:
  *    Deep Forest menjadi latar, Warm Sand menjadi teks utama,
  *    Golden Hour tetap aksen (teks di atasnya tetap Deep Forest),
- *    Terracotta tetap penanda (versi terang untuk teks).
+ *    Terracotta tetap penanda (versi terang untuk teks), Cream menjadi teks di atas strong
+ *    dan nuansa permukaan, Bordo menjadi #8A2531 untuk tombol & merah muda terang untuk teks.
  *  Hanya untuk layar; cetak selalu memakai mode terang.
  *  Kontras (dihitung): ink #F2E6D6 di paper #12332F = 11,9:1; muted 6,4:1;
  *  clay-600 #F0A08C 6,7:1; gold-700 #F9D58A di gold-100 #3A3F27 = 9,5:1;
@@ -122,16 +158,33 @@
     --color-line: #2a4d48;
     --color-canvas: #0b2624;
     --color-field: #0e2b28;
+    --color-tile: #1c3d38;
+    --color-tile-strong: #26443e;
 
     --color-strong: #184844;
-    --color-on-strong: #f8f1e7;
-    --color-on-strong-muted: #c9d6d1;
+    --color-on-strong: #f5dabf;
+    --color-on-strong-muted: #d9bfa3;
     --color-primary: #f2e6d6;
     --color-primary-hover: #fbf4ea;
     --color-on-primary: #0f3d3a;
     --color-on-gold: #0f3d3a;
-    --color-danger: #b4503b;
-    --color-danger-hover: #c45f49;
+    --color-danger: #8a2531;
+    --color-danger-hover: #9e2f3c;
+    --color-danger-soft: #3a2226;
+    --color-on-danger-soft: #f2b8be;
+
+    --color-cream-50: #1c3d38;
+    --color-cream-100: #26443e;
+    --color-cream-200: #33524b;
+    --color-cream-300: #4a655d;
+
+    --color-bordo-50: #3a2226;
+    --color-bordo-100: #4a262b;
+    --color-bordo-200: #6e3138;
+    --color-bordo-300: #d67983;
+    --color-bordo-500: #f2b8be;
+    --color-bordo-600: #f6ccd0;
+    --color-bordo-700: #fadde0;
 
     --color-forest-50: #173d39;
     --color-forest-100: #1d4642;

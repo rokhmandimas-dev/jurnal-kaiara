@@ -52,6 +52,23 @@ scripts/        generate-who-data.mjs, generate-icons.mjs
 tests/unit/     z-score, tanggal, validasi, backup/restore, CSV
 ```
 
+## Design system
+
+Token warna terpusat di `src/styles/index.css` (mode terang & gelap). Enam warna merek, masing-masing satu peran:
+
+| Warna | Hex | Peran |
+|---|---|---|
+| Deep Forest (= Green) | `#0F3D3A` | Identitas: teks utama, navigasi, hero, tombol primer |
+| Warm Sand | `#F2E6D6` | Fondasi: latar aplikasi, garis, badge netral |
+| Cream | `#F5DABF` | Fondasi: permukaan sekunder (tile), teks di atas Deep Forest |
+| Golden Hour | `#F4B13B` | Aksen interaktif: pilihan aktif, navigasi aktif, fokus (teks di atasnya selalu Deep Forest) |
+| Terracotta Clay | `#E0745E` | Aksen hangat: label kecil, tautan, penanda, garis data anak di grafik |
+| Bordo | `#6C151E` | Aksen kontras, selektif: hanya tindakan berisiko & peringatan |
+
+Komponen memakai token semantik (`ink`, `muted`, `canvas`, `paper`, `tile`, `strong`, `primary`, `on-gold`,
+`danger`, `danger-soft`, …). Kontras teks ≥ 4,5:1 di kedua mode. Mode tampilan (sistem/terang/gelap) dipilih di
+Pengaturan dan hanya disimpan di `localStorage` perangkat. Font Fraunces & Plus Jakarta Sans dibundel lokal.
+
 ## Standar pertumbuhan WHO
 
 - **Sumber**: WHO Child Growth Standards (2006), 0–5 tahun — tabel LMS resmi dari paket R WHO

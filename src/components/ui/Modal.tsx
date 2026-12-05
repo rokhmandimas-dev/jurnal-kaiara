@@ -52,7 +52,7 @@ export function Modal({
           </IconButton>
         </div>
         <div className="flex-1 overflow-y-auto px-5 py-4">{children}</div>
-        {footer && <div className="safe-bottom flex gap-2 border-t border-line bg-sand-50/70 px-5 py-3">{footer}</div>}
+        {footer && <div className="safe-bottom flex gap-2 border-t border-line bg-tile px-5 py-3">{footer}</div>}
       </div>
     </div>,
     document.body,

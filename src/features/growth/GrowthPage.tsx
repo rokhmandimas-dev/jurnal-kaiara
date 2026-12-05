@@ -171,7 +171,7 @@ function ChartView({
             aria-pressed={indicator === i.value}
             onClick={() => setIndicator(i.value)}
             className={`rounded-full px-3 py-1.5 text-xs font-bold transition-colors ${
-              indicator === i.value ? 'bg-primary text-on-primary' : 'bg-sand-100 text-ink/70 hover:bg-sand-200'
+              indicator === i.value ? 'bg-primary text-on-primary' : 'bg-tile-strong text-ink/75 hover:bg-cream-200'
             }`}
           >
             {i.short}
@@ -289,7 +289,7 @@ function HistoryView({
 function Metric({ label, value, unit, diff }: { label: string; value?: number; unit: string; diff?: number }) {
   if (value === undefined) return null;
   return (
-    <div className="rounded-2xl border border-sand-200/70 bg-sand-50 px-3 py-2">
+    <div className="rounded-2xl border border-cream-200/70 bg-tile px-3 py-2">
       <dt className="text-[10.5px] font-bold uppercase tracking-wider text-clay-600">{label}</dt>
       <dd className="font-display text-lg font-semibold">
         {fmtNum(value, 2)} {unit}

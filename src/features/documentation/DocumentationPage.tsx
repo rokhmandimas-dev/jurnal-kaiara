@@ -63,7 +63,7 @@ export default function DocumentationPage() {
       />
       <div className="space-y-4">
         {info?.supported && (
-          <div className={`rounded-2xl px-3 py-2 text-xs ${info.ratio >= STORAGE_WARN_RATIO ? 'bg-clay-100 text-clay-600' : 'bg-sand-50 text-muted'}`}>
+          <div className={`rounded-2xl px-3 py-2 text-xs ${info.ratio >= STORAGE_WARN_RATIO ? 'bg-danger-soft text-on-danger-soft' : 'bg-tile text-muted'}`}>
             <div className="flex justify-between font-semibold">
               <span>Penyimpanan browser terpakai</span>
               <span>
