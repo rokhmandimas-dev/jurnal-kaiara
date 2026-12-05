@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { Pill, Plus, Pencil, Stethoscope, Thermometer, Trash2, HeartPulse } from 'lucide-react';
+import { Pill, Plus, Pencil, Stethoscope, Thermometer, Trash2, HeartPulse, ChevronRight, Droplets } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { PageHeader } from '../../components/layout/PageHeader';
 import { Button, IconButton } from '../../components/ui/Button';
 import { Card } from '../../components/ui/Card';
@@ -51,6 +52,16 @@ export default function HealthPage() {
         }
       />
       <div className="space-y-4">
+        <Link to="/bab" className="card group flex items-center gap-3 p-3.5 transition-colors hover:border-gold-300">
+          <span className="flex h-10 w-10 items-center justify-center rounded-full bg-clay-100 text-clay-600">
+            <Droplets size={20} />
+          </span>
+          <span className="flex-1">
+            <span className="block font-display text-[16px] font-semibold">Jurnal BAB</span>
+            <span className="block text-xs text-muted">Warna, tekstur, frekuensi & kaitan dengan MPASI</span>
+          </span>
+          <ChevronRight size={18} className="text-clay-500" />
+        </Link>
         {items.length > 0 && (
           <input className="input" type="search" placeholder="Cari gejala, obat, dokter…" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Cari catatan kesehatan" />
         )}

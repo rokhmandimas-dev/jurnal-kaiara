@@ -1,7 +1,7 @@
 /**
  * Backup & restore lokal dalam format ZIP.
  *
- * Struktur ZIP (formatVersion 1):
+ * Struktur ZIP (formatVersion 2; v2 menambah data/sleep.json & data/stools.json):
  *   manifest.json          — format, versi, waktu, jumlah record, checksum SHA-256 setiap file
  *   data/<tabel>.json      — isi setiap tabel (array JSON)
  *   data/media.json        — metadata media (tanpa isi file) + path file di dalam ZIP
@@ -25,6 +25,8 @@ import {
   validateMilestone,
   validateProfile,
   validateRecipe,
+  validateSleep,
+  validateStool,
   validateVaccine,
   type Result,
 } from '../../lib/validation';
@@ -39,12 +41,21 @@ import type {
   Milestone,
   Recipe,
   SettingRecord,
+  SleepSession,
+  StoolRecord,
   VaccineRecord,
 } from '../../types';
 
 export const BACKUP_FORMAT = 'jurnal-kaiara-backup';
-export const BACKUP_FORMAT_VERSION = 1;
-export const APP_VERSION = '1.0.0';
+/**
+ * v1 — format awal.
+ * v2 — menambah tabel `sleep` dan `stools`. Backup v1 tetap dapat dipulihkan (kedua tabel dianggap kosong).
+ */
+export const BACKUP_FORMAT_VERSION = 2;
+export const APP_VERSION = '1.1.0';
+
+/** Versi format backup saat sebuah tabel pertama kali disertakan. */
+const TABLE_SINCE_FORMAT: Partial<Record<DataTableName, number>> = { sleep: 2, stools: 2 };
 
 export interface BackupManifest {
   format: typeof BACKUP_FORMAT;
@@ -66,6 +77,8 @@ export interface BackupData {
   vaccines: VaccineRecord[];
   milestones: Milestone[];
   documents: DocumentationItem[];
+  sleep: SleepSession[];
+  stools: StoolRecord[];
   settings: SettingRecord[];
 }
 
@@ -182,6 +195,8 @@ const VALIDATORS: Record<Exclude<DataTableName, 'settings'>, (x: unknown) => Res
   vaccines: validateVaccine,
   milestones: validateMilestone,
   documents: validateDocumentation,
+  sleep: (x) => validateSleep(x),
+  stools: validateStool,
 };
 
 const TABLE_LABEL: Record<DataTableName, string> = {
@@ -193,10 +208,19 @@ const TABLE_LABEL: Record<DataTableName, string> = {
   vaccines: 'Vaksinasi',
   milestones: 'Milestone',
   documents: 'Dokumentasi',
+  sleep: 'Tidur',
+  stools: 'Jurnal BAB',
   settings: 'Pengaturan',
 };
 
 const ALLOWED_SETTINGS = new Set<string>(Object.values(SETTING_KEYS));
+
+/** Validasi nilai pengaturan tertentu saat restore. */
+function validSettingValue(s: SettingRecord): boolean {
+  if (s.key === SETTING_KEYS.sleepTargetHours) return typeof s.value === 'number' && s.value >= 4 && s.value <= 20;
+  if (s.key === SETTING_KEYS.sleepUseAgeRecommendation) return typeof s.value === 'boolean';
+  return ['string', 'number', 'boolean'].includes(typeof s.value);
+}
 
 async function readJson(zip: JSZip, path: string, expectedHash: string | undefined): Promise<unknown> {
   const f = zip.file(path);
@@ -249,13 +273,19 @@ export async function readBackup(file: Blob, onProgress: Progress = () => {}): P
   const data = {} as Record<DataTableName, unknown[]>;
   for (const t of DATA_TABLES) {
     const path = `data/${t}.json`;
+    // Tabel yang belum ada pada versi format backup lama dianggap kosong.
+    const since = TABLE_SINCE_FORMAT[t];
+    if (since !== undefined && manifest.formatVersion < since) {
+      data[t] = [];
+      continue;
+    }
     const raw = await readJson(zip, path, manifest.files[path]);
     if (!Array.isArray(raw)) throw new BackupError(`Data ${TABLE_LABEL[t]} tidak valid.`);
     if (t === 'settings') {
       data.settings = raw
         .filter((s): s is SettingRecord => !!s && typeof s === 'object' && typeof (s as SettingRecord).key === 'string')
         .filter((s) => ALLOWED_SETTINGS.has(s.key))
-        .filter((s) => ['string', 'number', 'boolean'].includes(typeof s.value))
+        .filter(validSettingValue)
         .map((s) => ({ key: s.key, value: s.value }));
       continue;
     }
@@ -270,6 +300,8 @@ export async function readBackup(file: Blob, onProgress: Progress = () => {}): P
     });
   }
   if (data.profile.length > 1) throw new BackupError('Backup berisi lebih dari satu profil.');
+  if ((data.sleep as SleepSession[]).filter((x) => !x.endAt).length > 1)
+    throw new BackupError('Backup berisi lebih dari satu sesi tidur yang belum selesai.');
 
   onProgress('Memeriksa media…');
   const metaRaw = await readJson(zip, 'data/media.json', manifest.files['data/media.json']);
@@ -294,7 +326,7 @@ export async function readBackup(file: Blob, onProgress: Progress = () => {}): P
   // Integritas referensi: semua media yang dirujuk harus ada.
   const mediaIds = new Set(media.map((x) => x.id));
   const refs: string[] = [];
-  for (const t of ['meals', 'recipes', 'health', 'vaccines', 'milestones'] as const)
+  for (const t of ['meals', 'recipes', 'health', 'vaccines', 'milestones', 'stools'] as const)
     for (const rec of data[t] as { mediaIds: string[] }[]) refs.push(...rec.mediaIds);
   for (const d of data.documents as DocumentationItem[]) refs.push(d.mediaId);
   for (const p of data.profile as ChildProfile[]) if (p.photoMediaId) refs.push(p.photoMediaId);
@@ -339,7 +371,12 @@ export async function applyBackup(backup: ValidatedBackup, mode: RestoreMode): P
       const table = db.table(t);
       const rows = backup.data[t] as { id: string }[];
       const current = await table.bulkGet(rows.map((r) => r.id));
-      const fresh = rows.filter((_, i) => !current[i]);
+      let fresh = rows.filter((_, i) => !current[i]);
+      if (t === 'sleep') {
+        // Cegah dua sesi tidur aktif: sesi aktif dari backup dilewati bila perangkat sudah punya sesi aktif.
+        const hasActive = (await db.sleep.filter((x) => !x.endAt).count()) > 0;
+        if (hasActive) fresh = fresh.filter((x) => !!(x as unknown as SleepSession).endAt);
+      }
       if (fresh.length) await table.bulkAdd(fresh);
       for (const r of fresh) for (const id of mediaRefs(r)) refs.add(id);
       added += fresh.length;

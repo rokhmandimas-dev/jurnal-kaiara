@@ -1,6 +1,7 @@
 # Jurnal Kaiara
 
-Jurnal pribadi tumbuh kembang anak: pertumbuhan, MPASI, kesehatan, vaksinasi, milestone, dan dokumentasi.
+Jurnal pribadi tumbuh kembang anak: pertumbuhan, MPASI, kesehatan, vaksinasi, milestone, dokumentasi,
+tidur & wake window, dan jurnal BAB.
 Progressive Web App (PWA) **local-first & offline-first** — tanpa akun, tanpa server, tanpa cloud.
 Semua data (termasuk foto & video) tersimpan hanya di browser perangkat (IndexedDB).
 
@@ -45,11 +46,12 @@ src/
   features/
     dashboard/ profile/ growth/ (who/: data & z-score) mpasi/ health/ vaccination/
     milestones/ documentation/ backup/ reports/ (csv, json, pdf) settings/ more/
-  hooks/        useForm, useProfile, useObjectUrl, useStorageInfo, useOnlineStatus, useInstallPrompt
+    sleep/ (logic.ts murni: rolling 24 jam, wake window, target AASM; repo.ts transaksi) stool/
+  hooks/        useNow, useForm, useProfile, useObjectUrl, useStorageInfo, useOnlineStatus, useInstallPrompt
   lib/          dates, format, validation, storage, image, download, constants, id
   types/        tipe entitas
 scripts/        generate-who-data.mjs, generate-icons.mjs
-tests/unit/     z-score, tanggal, validasi, backup/restore, CSV
+tests/unit/     z-score, tanggal, validasi, backup/restore, CSV, tidur, BAB, migrasi & backup v2
 ```
 
 ## Design system
@@ -89,7 +91,8 @@ File: `jurnal-kaiara-backup-YYYYMMDD-HHmm.zip`
 ```
 manifest.json      format "jurnal-kaiara-backup", formatVersion, appVersion, dbVersion, createdAt,
                    counts per tabel, dan SHA-256 setiap file di dalam ZIP
-data/<tabel>.json  profile, growth, meals, recipes, health, vaccines, milestones, documents, settings
+data/<tabel>.json  profile, growth, meals, recipes, health, vaccines, milestones, documents,
+                   sleep, stools (sejak format v2), settings
 data/media.json    metadata media (id, jenis, MIME, nama, ukuran, path file)
 media/<id>.<ext>   isi asli foto/video
 ```
@@ -100,6 +103,29 @@ Restore:
 2. Pengguna melihat ringkasan isi, lalu memilih secara eksplisit **Ganti semua data** atau **Gabungkan**
    (hanya menambah record baru, data yang ada tidak diubah), dengan opsi mengunduh backup data saat ini lebih dulu.
 3. Data ditulis dalam **satu transaksi IndexedDB** — bila gagal, database lama tetap utuh.
+
+Kompatibilitas: format backup sekarang **v2** (menambah `sleep` dan `stools`). Backup v1 tetap bisa dipulihkan —
+tabel yang belum ada di format lama dianggap kosong. Backup yang berisi lebih dari satu sesi tidur aktif ditolak, dan
+mode Gabungkan tidak menambahkan sesi aktif bila perangkat sudah punya sesi aktif.
+
+## Tidur & wake window
+
+- Tombol **Mulai Tidur / Bangun** menyimpan timestamp nyata (ISO UTC), bukan timer. Durasi selalu dihitung ulang dari
+  timestamp, sehingga tetap benar saat aplikasi ditutup, HP dimatikan, offline, atau melewati tengah malam.
+- Hanya boleh ada satu sesi aktif; sesi yang bertabrakan ditolak. Sesi aktif > 16 jam diberi tanda "mungkin lupa
+  menekan Bangun" dengan tombol perbaikan.
+- **Rolling 24 jam** = rentang [sekarang − 24 jam, sekarang]. Sesi dipotong secara matematis di kedua batas; bukan per tanggal kalender.
+- Wake window = jeda antara bangun dan tidur berikutnya, dihitung terpisah dari durasi tidur. Jeda > 12 jam
+  (kemungkinan tidur tidak tercatat) tidak dimasukkan ke rata-rata.
+- Target mengikuti rekomendasi AASM (Paruthi dkk., 2016) sesuai usia; default titik tengah kelompok usia
+  (4–12 bulan: 12–16 jam → 14 jam). Orang tua dapat memakai target pribadi (4–20 jam). Persentase tidak dibatasi 100%.
+
+## Jurnal BAB
+
+Warna (dengan contoh warna), tekstur (dengan ilustrasi), volume, lendir, darah, bau, mengejan, kesulitan, foto
+(Blob di IndexedDB, tidak pernah dikirim ke mana pun), dan catatan. Warna putih/pucat, hitam, merah, atau adanya
+darah memunculkan saran netral untuk menghubungi tenaga kesehatan — tanpa diagnosis. Tab MPASI menampilkan pola
+BAB 3 hari sebelum vs. sesudah makanan baru pertama kali diberikan sebagai **korelasi waktu**, bukan sebab-akibat.
 
 ## Ekspor
 

@@ -5,12 +5,12 @@ const ITEMS = [
   { to: '/', label: 'Dashboard', icon: Home, match: ['/'] },
   { to: '/pertumbuhan', label: 'Pertumbuhan', icon: TrendingUp, match: ['/pertumbuhan'] },
   { to: '/mpasi', label: 'MPASI', icon: Soup, match: ['/mpasi'] },
-  { to: '/kesehatan', label: 'Kesehatan', icon: HeartPulse, match: ['/kesehatan'] },
+  { to: '/kesehatan', label: 'Kesehatan', icon: HeartPulse, match: ['/kesehatan', '/bab'] },
   {
     to: '/lainnya',
     label: 'Lainnya',
     icon: LayoutGrid,
-    match: ['/lainnya', '/profil', '/vaksinasi', '/milestone', '/dokumentasi', '/pengaturan'],
+    match: ['/lainnya', '/tidur', '/profil', '/vaksinasi', '/milestone', '/dokumentasi', '/pengaturan'],
   },
 ];
 

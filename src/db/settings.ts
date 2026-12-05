@@ -5,6 +5,10 @@ export const SETTING_KEYS = {
   compressPhotos: 'compressPhotos',
   backupReminderDays: 'backupReminderDays',
   dismissedStorageWarningAt: 'dismissedStorageWarningAt',
+  /** Target tidur pribadi (jam per 24 jam) */
+  sleepTargetHours: 'sleepTargetHours',
+  /** true = target mengikuti titik tengah rekomendasi AASM sesuai usia */
+  sleepUseAgeRecommendation: 'sleepUseAgeRecommendation',
 } as const;
 
 export async function getSetting<T>(key: string, fallback: T): Promise<T> {

@@ -50,3 +50,37 @@ export const BLOOD_TYPES = ['A', 'B', 'AB', 'O', 'A+', 'A−', 'B+', 'B−', 'AB
 
 export const TEXT_MAX = 2000;
 export const SHORT_MAX = 200;
+
+/* ───────────── Jurnal BAB ───────────── */
+
+/** `concern`: warna yang perlu dikonsultasikan ke tenaga kesehatan (bukan diagnosis). */
+export const STOOL_COLORS = [
+  { value: 'kuning', label: 'Kuning', swatch: '#e7b923', concern: false },
+  { value: 'cokelat', label: 'Cokelat', swatch: '#8a5a2b', concern: false },
+  { value: 'hijau', label: 'Hijau', swatch: '#6f8f2f', concern: false },
+  { value: 'oranye', label: 'Oranye', swatch: '#e08a2c', concern: false },
+  { value: 'merah', label: 'Merah', swatch: '#b3202c', concern: true },
+  { value: 'hitam', label: 'Hitam', swatch: '#1f1a17', concern: true },
+  { value: 'putih_pucat', label: 'Putih / abu-abu pucat', swatch: '#e4e1da', concern: true },
+  { value: 'lainnya', label: 'Warna lainnya', swatch: 'conic-gradient(#e7b923, #6f8f2f, #8a5a2b, #e08a2c, #e7b923)', concern: false },
+] as const;
+
+export const STOOL_TEXTURES = [
+  { value: 'cair', label: 'Cair' },
+  { value: 'lembek', label: 'Lembek' },
+  { value: 'pasta', label: 'Seperti pasta' },
+  { value: 'lunak_berbentuk', label: 'Lunak & berbentuk' },
+  { value: 'padat', label: 'Padat' },
+  { value: 'keras', label: 'Keras / bergumpal' },
+  { value: 'lainnya', label: 'Lainnya' },
+] as const;
+
+export const STOOL_VOLUMES = [
+  { value: 'sedikit', label: 'Sedikit' },
+  { value: 'sedang', label: 'Sedang' },
+  { value: 'banyak', label: 'Banyak' },
+] as const;
+
+export const stoolColorInfo = (v: string) => STOOL_COLORS.find((c) => c.value === v) ?? STOOL_COLORS[STOOL_COLORS.length - 1];
+export const stoolTextureLabel = (v: string) => STOOL_TEXTURES.find((c) => c.value === v)?.label ?? v;
+export const stoolVolumeLabel = (v: string | undefined) => STOOL_VOLUMES.find((c) => c.value === v)?.label;

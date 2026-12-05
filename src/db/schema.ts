@@ -9,12 +9,20 @@ import type {
   Milestone,
   Recipe,
   SettingRecord,
+  SleepSession,
+  StoolRecord,
   VaccineRecord,
 } from '../types';
 import { INITIAL_PROFILE } from './seed';
 
 export const DB_NAME = 'jurnal-kaiara';
-export const DB_VERSION = 1;
+/**
+ * Riwayat versi skema (JANGAN mengubah/menghapus versi lama — Dexie membutuhkannya untuk migrasi):
+ *  v1 — profil, pertumbuhan, MPASI, resep, kesehatan, vaksinasi, milestone, dokumentasi, media, pengaturan
+ *  v2 — tambah tabel `sleep` (sesi tidur) dan `stools` (jurnal BAB). Tabel lama tidak diubah;
+ *       data lama tetap utuh karena migrasi hanya menambah object store baru.
+ */
+export const DB_VERSION = 2;
 
 /** Tabel data (tanpa media) — urutan dipakai juga oleh backup. */
 export const DATA_TABLES = [
@@ -26,6 +34,8 @@ export const DATA_TABLES = [
   'vaccines',
   'milestones',
   'documents',
+  'sleep',
+  'stools',
   'settings',
 ] as const;
 export type DataTableName = (typeof DATA_TABLES)[number];
@@ -41,10 +51,12 @@ export class JurnalDB extends Dexie {
   documents!: EntityTable<DocumentationItem, 'id'>;
   media!: EntityTable<MediaRecord, 'id'>;
   settings!: EntityTable<SettingRecord, 'key'>;
+  sleep!: EntityTable<SleepSession, 'id'>;
+  stools!: EntityTable<StoolRecord, 'id'>;
 
   constructor(name = DB_NAME) {
     super(name);
-    this.version(DB_VERSION).stores({
+    this.version(1).stores({
       profile: 'id',
       growth: 'id, date',
       meals: 'id, date, recipeId',
@@ -55,6 +67,11 @@ export class JurnalDB extends Dexie {
       documents: 'id, date, category, mediaId',
       media: 'id, kind, createdAt',
       settings: 'key',
+    });
+    // v2: hanya menambah tabel baru (tanpa fungsi upgrade karena data lama tidak perlu diubah).
+    this.version(2).stores({
+      sleep: 'id, startAt, endAt',
+      stools: 'id, date',
     });
 
     // Profil awal hanya dibuat SEKALI saat database pertama kali dibuat.

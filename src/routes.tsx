@@ -14,6 +14,8 @@ const MilestonesPage = lazy(() => import('./features/milestones/MilestonesPage')
 const DocumentationPage = lazy(() => import('./features/documentation/DocumentationPage'));
 const MorePage = lazy(() => import('./features/more/MorePage'));
 const SettingsPage = lazy(() => import('./features/settings/SettingsPage'));
+const SleepPage = lazy(() => import('./features/sleep/SleepPage'));
+const StoolPage = lazy(() => import('./features/stool/StoolPage'));
 
 const s = (el: ReactNode) => <Suspense fallback={<Spinner />}>{el}</Suspense>;
 
@@ -33,6 +35,8 @@ export const routes: RouteObject[] = [
       { path: 'dokumentasi', element: s(<DocumentationPage />) },
       { path: 'lainnya', element: s(<MorePage />) },
       { path: 'pengaturan', element: s(<SettingsPage />) },
+      { path: 'tidur', element: s(<SleepPage />) },
+      { path: 'bab', element: s(<StoolPage />) },
       { path: '*', element: <RouteError notFound /> },
     ],
   },

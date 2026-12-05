@@ -15,11 +15,17 @@ import type {
   Milestone,
   MilestoneCategory,
   Recipe,
+  SleepSession,
+  SleepType,
+  StoolColor,
+  StoolRecord,
+  StoolTexture,
+  StoolVolume,
   VaccineRecord,
   VaccineStatus,
 } from '../types';
 import { isValidISODate, isValidTime, todayISO } from './dates';
-import { FOOD_CATEGORIES, MILESTONE_CATEGORIES, SHORT_MAX, TEXT_MAX, VACCINE_STATUSES } from './constants';
+import { FOOD_CATEGORIES, MILESTONE_CATEGORIES, SHORT_MAX, STOOL_COLORS, STOOL_TEXTURES, STOOL_VOLUMES, TEXT_MAX, VACCINE_STATUSES } from './constants';
 
 export type Errors = Record<string, string>;
 export type Result<T> = { ok: true; value: T } | { ok: false; errors: Errors };
@@ -394,6 +400,98 @@ export function validateMediaMeta(input: unknown): Result<MediaMeta> {
     size: v.num('size', { min: 0, max: 4 * 1024 ** 3, required: true, label: 'Ukuran' }) ?? 0,
     createdAt: v.stamp('createdAt'),
   };
+  return v.result(value);
+}
+
+const MAX_SLEEP_MS = 24 * 60 * 60 * 1000;
+/** Toleransi jam perangkat yang sedikit maju (mis. selisih sinkronisasi). */
+const FUTURE_TOLERANCE_MS = 5 * 60 * 1000;
+
+function isoTimestamp(v: V, k: string, label: string, required: boolean): string | undefined {
+  const raw = v.src[k];
+  if (raw === undefined || raw === null || raw === '') {
+    if (required) v.fail(k, `${label} wajib diisi`);
+    return undefined;
+  }
+  if (typeof raw !== 'string' || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(raw) || Number.isNaN(Date.parse(raw))) {
+    v.fail(k, `${label} tidak valid`);
+    return undefined;
+  }
+  return new Date(raw).toISOString();
+}
+
+/**
+ * Validasi sesi tidur. `now` dapat diberikan untuk pengujian.
+ * Aturan: mulai wajib; bangun (bila ada) harus setelah mulai; tidak di masa depan; durasi ≤ 24 jam.
+ */
+export function validateSleep(input: unknown, now: number = Date.now()): Result<SleepSession> {
+  const o = asObj(input);
+  if (!o) return notObject();
+  const v = new V(o);
+  const startAt = isoTimestamp(v, 'startAt', 'Waktu mulai tidur', true);
+  const endAt = isoTimestamp(v, 'endAt', 'Waktu bangun', false);
+  const s = startAt ? Date.parse(startAt) : NaN;
+  const e = endAt ? Date.parse(endAt) : NaN;
+  if (startAt && s > now + FUTURE_TOLERANCE_MS) v.fail('startAt', 'Waktu mulai tidur tidak boleh di masa depan');
+  if (endAt && e > now + FUTURE_TOLERANCE_MS) v.fail('endAt', 'Waktu bangun tidak boleh di masa depan');
+  if (startAt && endAt) {
+    if (e <= s) v.fail('endAt', 'Waktu bangun harus setelah waktu mulai tidur');
+    else if (e - s > MAX_SLEEP_MS) v.fail('endAt', 'Satu sesi tidur maksimal 24 jam. Periksa kembali tanggalnya.');
+  }
+  const value = compact<SleepSession>({
+    id: v.id(),
+    startAt: startAt ?? '',
+    endAt,
+    type: v.oneOf<SleepType>('type', ['siang', 'malam'], 'Jenis tidur'),
+    notes: v.str('notes', { max: TEXT_MAX, label: 'Catatan' }),
+    createdAt: v.stamp('createdAt'),
+    updatedAt: v.stamp('updatedAt'),
+  });
+  return v.result(value);
+}
+
+const STOOL_COLOR_VALUES = STOOL_COLORS.map((c) => c.value) as StoolColor[];
+const STOOL_TEXTURE_VALUES = STOOL_TEXTURES.map((c) => c.value) as StoolTexture[];
+const STOOL_VOLUME_VALUES = STOOL_VOLUMES.map((c) => c.value) as StoolVolume[];
+
+function bool(v: V, k: string, label: string): boolean {
+  const raw = v.src[k];
+  if (raw === undefined || raw === null) return false;
+  if (typeof raw !== 'boolean') {
+    v.fail(k, `${label} tidak valid`);
+    return false;
+  }
+  return raw;
+}
+
+export function validateStool(input: unknown): Result<StoolRecord> {
+  const o = asObj(input);
+  if (!o) return notObject();
+  const v = new V(o);
+  const color = v.oneOf<StoolColor>('color', STOOL_COLOR_VALUES, 'Warna');
+  const texture = v.oneOf<StoolTexture>('texture', STOOL_TEXTURE_VALUES, 'Tekstur');
+  const rawVolume = v.src.volume;
+  const volume =
+    rawVolume === undefined || rawVolume === null || rawVolume === '' ? undefined : v.oneOf<StoolVolume>('volume', STOOL_VOLUME_VALUES, 'Volume');
+  const value = compact<StoolRecord>({
+    id: v.id(),
+    date: v.date('date', { required: true, label: 'Tanggal', notFuture: true }) ?? '',
+    time: v.time('time', 'Jam'),
+    color,
+    colorNote: color === 'lainnya' ? v.str('colorNote', { label: 'Keterangan warna' }) : undefined,
+    texture,
+    textureNote: texture === 'lainnya' ? v.str('textureNote', { label: 'Keterangan tekstur' }) : undefined,
+    volume,
+    hasMucus: bool(v, 'hasMucus', 'Lendir'),
+    hasBlood: bool(v, 'hasBlood', 'Darah'),
+    unusualOdor: bool(v, 'unusualOdor', 'Bau tidak biasa'),
+    straining: bool(v, 'straining', 'Mengejan'),
+    difficulty: bool(v, 'difficulty', 'Kesulitan BAB'),
+    notes: v.str('notes', { max: TEXT_MAX, label: 'Catatan' }),
+    mediaIds: v.idList('mediaIds'),
+    createdAt: v.stamp('createdAt'),
+    updatedAt: v.stamp('updatedAt'),
+  });
   return v.result(value);
 }
 

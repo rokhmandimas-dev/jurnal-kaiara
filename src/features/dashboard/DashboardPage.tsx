@@ -19,6 +19,10 @@ import { useWhoData } from '../growth/useWhoData';
 import { upcomingVaccines } from '../vaccination/logic';
 import { DataSafetyBanner } from './DataSafetyBanner';
 import { Botanical } from '../../components/ui/Botanical';
+import { useNow } from '../../hooks/useNow';
+import { SleepControlCard } from '../sleep/SleepControlCard';
+import { useSleepData } from '../sleep/useSleepData';
+import { StoolSummaryCard } from '../stool/StoolSummaryCard';
 
 export default function DashboardPage() {
   const profile = useProfile();
@@ -32,6 +36,8 @@ export default function DashboardPage() {
     return db.meals.where('date').aboveOrEqual(since.toISOString().slice(0, 10)).toArray();
   }, []);
   const { who } = useWhoData();
+  const now = useNow();
+  const sleep = useSleepData(now);
 
   const wfaPoints = useMemo(() => (profile && growth ? buildPoints(growth, profile, who, 'wfa', true) : []), [profile, growth, who]);
 
@@ -82,6 +88,8 @@ export default function DashboardPage() {
           </div>
         </div>
       </Link>
+
+      {sleep && <SleepControlCard compact sessions={sleep.sessions} now={now} target={sleep.target} />}
 
       <DataSafetyBanner />
 
@@ -148,6 +156,8 @@ export default function DashboardPage() {
           </div>
         )}
       </Card>
+
+      <StoolSummaryCard />
 
       <Card>
         <CardHeader title="Catatan kesehatan terbaru" icon={<HeartPulse size={18} />} to="/kesehatan" />

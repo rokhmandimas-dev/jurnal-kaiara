@@ -173,3 +173,52 @@ export interface SettingRecord {
   key: string;
   value: unknown;
 }
+
+/* ───────────── Tidur ───────────── */
+
+export type SleepType = 'siang' | 'malam';
+
+/**
+ * Satu sesi tidur. Waktu disimpan sebagai timestamp ISO lengkap (UTC) sehingga perhitungan
+ * tetap akurat walau aplikasi ditutup, perangkat dimulai ulang, atau melewati tengah malam.
+ * `endAt` kosong = sesi masih berjalan (Sedang Tidur). Wake window tidak disimpan terpisah:
+ * dihitung dari jeda antara `endAt` satu sesi dan `startAt` sesi berikutnya.
+ */
+export interface SleepSession {
+  id: string;
+  startAt: ISODateTime;
+  endAt?: ISODateTime;
+  type: SleepType;
+  notes?: string;
+  createdAt: ISODateTime;
+  updatedAt: ISODateTime;
+}
+
+/* ───────────── Jurnal BAB ───────────── */
+
+export type StoolColor = 'kuning' | 'cokelat' | 'hijau' | 'oranye' | 'merah' | 'hitam' | 'putih_pucat' | 'lainnya';
+export type StoolTexture = 'cair' | 'lembek' | 'pasta' | 'lunak_berbentuk' | 'padat' | 'keras' | 'lainnya';
+export type StoolVolume = 'sedikit' | 'sedang' | 'banyak';
+
+export interface StoolRecord {
+  id: string;
+  date: ISODate;
+  time?: TimeHM;
+  color: StoolColor;
+  /** Keterangan bila warna = "lainnya" */
+  colorNote?: string;
+  texture: StoolTexture;
+  /** Keterangan bila tekstur = "lainnya" */
+  textureNote?: string;
+  volume?: StoolVolume;
+  hasMucus: boolean;
+  hasBlood: boolean;
+  unusualOdor: boolean;
+  straining: boolean;
+  difficulty: boolean;
+  notes?: string;
+  /** Foto dokumentasi (Blob di tabel media) */
+  mediaIds: string[];
+  createdAt: ISODateTime;
+  updatedAt: ISODateTime;
+}

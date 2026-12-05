@@ -38,7 +38,7 @@ export function TextField({
   value: string;
   onChange: (v: string) => void;
   placeholder?: string;
-  type?: 'text' | 'date' | 'time' | 'month';
+  type?: 'text' | 'date' | 'time' | 'month' | 'datetime-local';
   list?: string;
   maxLength?: number;
 }) {
