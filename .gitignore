@@ -10,3 +10,11 @@ coverage
 /backups/
 test-results/
 playwright-report/
+
+# Supabase CLI: state lokal hasil `supabase link` (project ref, versi) — jangan di-commit
+supabase/.temp/
+supabase/.branches/
+# Kredensial lokal (password DB, access token) tidak boleh masuk repository
+.env
+.env.*
+!.env.example
