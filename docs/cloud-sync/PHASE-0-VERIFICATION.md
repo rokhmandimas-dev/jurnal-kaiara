@@ -1,6 +1,7 @@
 # Phase 0 — Verifikasi Kelayakan Teknis Cloud Sync Jurnal Kaiara
 
 - Tanggal riset: 6 Desember 2026
+- Revisi 3 (6 Desember 2026): catatan di Lampiran C.3 bahwa sketsa fungsi batch purge sudah usang, dan rujukan di C.4 lapisan 3 ke syarat trigger yang lengkap. Acuan implementasi purge adalah `docs/cloud-sync/PHASE-1-DATABASE-DESIGN.md` (A4.1) revisi 9 §4.8. Tidak ada keputusan, batasan, atau status NEEDS TESTING lain yang diubah.
 - Revisi 2 (6 Desember 2026): audit akhir Lampiran C. Pemulihan `maintenance_runs` diperketat (C.3). Default privileges skema `internal` dikoreksi, karena REVOKE per skema tidak efektif (C.4, temuan F1). Lampiran A.1 diperluas ke 28 butir, Lampiran B ditambah, dan catatan audit di C.6. Tidak ada status NEEDS TESTING yang diubah menjadi VERIFIED.
 - Revisi 1 (6 Desember 2026): §10 diperbarui dengan koreksi prosedur yang disetujui, Lampiran A diperluas (A.1), Lampiran C ditambahkan (desain final pengosongan snapshot audit). Tidak ada status NEEDS TESTING yang diubah menjadi VERIFIED.
 - Basis kode: commit `78b9446` (tidak ada perubahan kode, migrasi, konfigurasi Supabase, commit, atau push)
@@ -741,7 +742,22 @@ Bila lock tertahan, run terjadwal berikutnya **gagal secara terlihat** (langkah 
 
 **Retensi:** baris `maintenance_runs` yang lebih tua dari 400 hari dihapus oleh job pembersih yang sama dengan `cron.job_run_details`. Ini hanya log pemeliharaan, bukan data keluarga.
 
-**Sketsa fungsi batch (bukan migration):**
+> **⚠ USANG — jangan dipakai sebagai implementasi (revisi 3, 6 Desember 2026).**
+> Sketsa di bawah memilih baris hanya dengan `snapshot_purged_at is null` dan `at < ...`. Filter itu juga memilih baris yang memang tidak punya snapshot (misalnya `invite_accept_failed`). Trigger append-only `audit_log` menolak UPDATE pada baris seperti itu, sehingga seluruh batch gagal.
+>
+> **Acuan yang berlaku:** A4.1 revisi 9 §4.8 (`docs/cloud-sync/PHASE-1-DATABASE-DESIGN.md`), yaitu trigger append-only `BEFORE UPDATE OR DELETE` dengan syarat 1–8 dan index purge `(id) where before is not null or after is not null`. Bila sketsa ini berbeda dengan §4.8, yang berlaku §4.8.
+>
+> **Filter wajib** untuk kueri batch, juga untuk "baris yang memenuhi syarat" pada pemeriksaan sisa di langkah 4 dan untuk pemulihan di atas:
+>
+> ```sql
+> where (before is not null or after is not null)
+>   and snapshot_purged_at is null
+>   and at < now() - interval '12 months'
+> ```
+>
+> Selain filter ini, alur C.3 (lock, rekonsiliasi, status `maintenance_runs`, batas batch, jadwal) tidak berubah.
+
+**Sketsa fungsi batch (bukan migration; usang, lihat peringatan di atas):**
 
 ```sql
 -- SKETSA, belum diuji
@@ -837,7 +853,7 @@ alter default privileges for role postgres revoke execute on functions from publ
 |---|---|---|
 | 1. D1–D6 di atas | Pemanggilan fungsi atau prosedur pengosongan oleh role klien dan `service_role` | Lapisan utama |
 | 2. Tidak ada grant `UPDATE/DELETE/TRUNCATE` pada `audit_log` | Pengubahan langsung oleh role klien dan `service_role` | `service_role` melewati RLS, tetapi **tidak** melewati grant tabel |
-| 3. Trigger `BEFORE UPDATE OR DELETE` per baris | Penghapusan baris dan update yang tidak sesuai aturan | `UPDATE` hanya diterima bila: flag `app.audit_purge = 'on'`, umur ≥ 12 bulan, `snapshot_purged_at` sebelumnya kosong, dan hanya `before`/`after`/`snapshot_purged_at` yang berubah |
+| 3. Trigger `BEFORE UPDATE OR DELETE` per baris | Penghapusan baris dan update yang tidak sesuai aturan | `UPDATE` hanya diterima bila: flag `app.audit_purge = 'on'`, umur ≥ 12 bulan, `snapshot_purged_at` sebelumnya kosong, dan hanya `before`/`after`/`snapshot_purged_at` yang berubah. **[Revisi 3]** Ringkasan ini tidak lengkap; acuan implementasi adalah syarat 1–8 di A4.1 revisi 9 §4.8, termasuk snapshot yang masih ada dan `before`/`after` yang keduanya dikosongkan |
 | 4. Trigger `BEFORE TRUNCATE` per statement | `TRUNCATE` | Trigger per baris tidak menangkap `TRUNCATE` |
 | 5. Pemeriksaan `current_user = 'postgres'` di trigger | `UPDATE` langsung oleh role lain di luar fungsi | **Lapisan tambahan saja.** Di dalam fungsi `SECURITY DEFINER`, `current_user` selalu pemilik fungsi, bukan pemanggil asli, sehingga pemeriksaan ini **tidak membuktikan identitas pemanggil** |
 

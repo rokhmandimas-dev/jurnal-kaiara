@@ -3,7 +3,9 @@
 | | |
 |---|---|
 | Tanggal | 6 Desember 2026 |
-| Status | **FINAL (revisi 8) — K1–K20 dan Q1–Q4 sudah diputuskan (§14). Revisi 3–8 hanya memperbaiki spesifikasi teknis (§14.4–§14.9). Belum diimplementasikan; A4.2 menunggu persetujuan.** |
+| Status | **FINAL (revisi 9) — K1–K20 dan Q1–Q4 sudah diputuskan (§14). Revisi 3–8 memperbaiki spesifikasi teknis (§14.4–§14.9). Revisi 9 menerapkan amendemen AMD-1 sampai AMD-13 dari `docs/cloud-sync/M3-SYNC-STORAGE-DESIGN.md` revisi 3 (§14.10), berdasarkan keputusan owner atas review M3. M1 dan M2 sudah diterapkan di staging; M3 belum dibuat. Finalisasi revisi 9 (§14.11): pemetaan `owner_recovery` → `owner_transfer` diputuskan owner, metadata repository dan migration dicocokkan dengan repository dan staging, dan P0V Lampiran C.3 diberi catatan usang. A4.1 revisi 9 adalah spesifikasi database utama dan dasar penyusunan SQL M3; M3 revisi 3 adalah desain turunannya. SQL M3 tetap melalui prosedur persetujuan `supabase/README.md`.** |
+| Revisi 9 | 6 Desember 2026, amendemen dari review M3 (M3 revisi 3 §14.1, AMD-1–AMD-13):<br>• `records`: UNIQUE `(family_id, seq)`, batas ukuran `octet_length(data::text)`, CHECK identitas null-safe, nama constraint sebagai kontrak (§4.7);<br>• `audit_log`: CHECK pasangan `(op, entity)`, index dan syarat purge diperketat, lapisan `current_user` (§4.8);<br>• `applied_mutations`: FK `family_id`, kode `not_found`, `version = 0`, **`noop_identical` dihapus** (menyimpang dari RF-B §5) (§4.9);<br>• `push_changes`: validasi bentuk, `unknown_device`, handler `check_violation` → `record_constraint`, tabel keputusan lengkap untuk record yang tidak ada (§7.2–§7.2.2);<br>• invarian seq I1–I5 (§7.1) dan protokol `pull_changes` dengan high-water mark, `cursor_ahead`, dan lubang seq (§7.3);<br>• `write_audit` dengan `p_device_id`/`p_mutation_id` (§9); `mutation_hash_v1` `STABLE` (§7.2.3);<br>• penghapusan permanen keluarga di luar Phase 1 |
+| Finalisasi revisi 9 | 6 Desember 2026, keputusan owner setelah pemeriksaan silang revisi 9 (`docs/cloud-sync/PHASE-1-REVISION-9-CROSSCHECK.md`), tanpa mengubah AMD-1–AMD-13:<br>• pemetaan `owner_recovery` → entity `owner_transfer` menjadi keputusan owner (§4.8);<br>• metadata basis repository dan daftar migration diperbarui sesuai `list_migrations` staging (header, §11 M2);<br>• `docs/cloud-sync/PHASE-0-VERIFICATION.md` revisi 3: sketsa purge Lampiran C.3 dinyatakan usang dan ringkasan trigger C.4 lapisan 3 merujuk ke §4.8 (§0, §4.8).<br>Rincian di §14.11 |
 | Revisi 8 | 6 Desember 2026, hasil review revisi 7:<br>• vektor emas divalidasi terhadap oracle independen, yaitu ekspresi kontrak langsung, sebelum disimpan (§7.2.3 aturan 8);<br>• urutan guard dan istilah "hash kanari" vs "hash mutasi" ditegaskan (§7.2 langkah 1, §7.2.3 aturan 7);<br>• seluruh himpunan vektor M8 dicocokkan dengan file Git lewat `vector_id` dan digest himpunan (§7.2.3 aturan 8, §11 M8);<br>• tindak lanjut: format byte digest himpunan dikunci, validasi tripel V1–V10 dilengkapi, dan urutan residual R26 dirapikan |
 | Revisi 7 | 6 Desember 2026, hasil review revisi 6:<br>• guard kompatibilitas hash di dalam `push_changes` yang memblokir penulisan otomatis setelah upgrade PostgreSQL apa pun, termasuk yang tanpa pemberitahuan (§7.2.3 aturan 6–7, R26);<br>• urutan pembuatan, penyimpanan, dan verifikasi vektor emas diselaraskan dengan M3/M8 (§7.2.3 aturan 8, §11) |
 | Revisi 6 | 6 Desember 2026, hasil review revisi 5:<br>• kontrak hash versi 1 dikunci pada perilaku PostgreSQL 17.12, dengan implementasi kompatibilitas dan penghentian sinkronisasi bila kompatibilitas tidak terjamin (§7.2.3, R26);<br>• handler `unique_violation` memeriksa nama constraint, dan hanya `one_active_sleep` yang menjadi `invariant` (§7.2 langkah 3.4) |
@@ -12,9 +14,9 @@
 | Revisi 3 | 6 Desember 2026, hasil review A4.1 revisi 2:<br>• urutan pemeriksaan undangan dan serialisasi (§4.3.2);<br>• `invited_email` NOT NULL, dengan normalisasi dan email terverifikasi dari sesi Auth (§4.3);<br>• definisi cooldown eksplisit (§4.3.1);<br>• UNIQUE `(family_id, device_id, client_seq)` dan aturan `client_seq` yang dipakai ulang (§4.9, §7.2) |
 | Revisi 2 | 6 Desember 2026, keputusan final Q1–Q4:<br>• Q1 K20 disetujui;<br>• Q2 penegakan K3 disetujui, dengan jalur perubahan keanggotaan dirinci (§4.2.1);<br>• Q3 `device_id` baru dan idempotensi lewat `mutation_id` (§4.5.1, §7.2);<br>• Q4-A undangan tidak dicabut otomatis, diganti rate limit, cooldown, dan audit percobaan (§4.3.1, §6);<br>• Q4-B header `pull_changes` minimum (§7.3) |
 | Revisi 1 | 6 Desember 2026, mengikuti keputusan pemilik proyek atas A4.1:<br>• K9 dirinci menjadi templat privilege per tabel (§3.2);<br>• keamanan `is_member`/`is_owner` didokumentasikan, termasuk analisis RLS recursion (§3.3);<br>• K20 dikoreksi: setiap operasi memakai JWT pengguna yang sedang login (§3.5);<br>• model identitas perangkat ditambahkan (§4.5.1);<br>• K3 diperkuat dengan constraint database (§4.2);<br>• audit akhir konsistensi (§15).<br>Rincian perubahan ada di §14.3 |
-| Basis repository | commit `27082ab` (main) |
+| Basis repository | Branch `feat/cloud-sync-phase-1`, HEAD `59862fe` (M2). Revisi 1–8 disusun di atas commit `27082ab` (main); revisi 8 di-commit sebagai `dbf8516`. Revisi 9 dan finalisasinya belum di-commit |
 | Target | Supabase staging `jurnal-kaiara-staging` (`qndvbiwooqaqbsfixrqi`), PostgreSQL 17.12 |
-| Migration yang sudah ada | `20261206091344_security_baseline.sql` (A3): schema `internal`, revoke global `EXECUTE` dari `PUBLIC`, revoke `rls_auto_enable()` |
+| Migration yang sudah ada | Riwayat staging (`list_migrations`, 6 Desember 2026) sama persis dengan `supabase/migrations/`, 3 entri berurutan:<br>• `20261206091344_security_baseline.sql` (A3): schema `internal`, revoke global `EXECUTE` dari `PUBLIC`, revoke `rls_auto_enable()`; verifikasi `supabase/verification/20261206084847_security_baseline.sql`;<br>• `20261206122403_family_core.sql` (M1, berdasarkan revisi 8): tabel inti keluarga, `is_member`/`is_owner`, `lock_family`, `next_seq`; verifikasi `supabase/verification/20261206122403_family_core.sql`;<br>• `20261206131020_family_invitations.sql` (M2, berdasarkan revisi 8): tabel undangan di `internal`; verifikasi `supabase/verification/20261206131020_family_invitations.sql`.<br>M3 dan seterusnya belum ada |
 | Sifat dokumen | Desain saja. Tidak ada perubahan schema Supabase, migration, kode aplikasi, atau data. SQL di dokumen ini adalah **sketsa** untuk ditinjau, bukan migration. |
 
 ## 0. Sumber dan cara membaca dokumen ini
@@ -26,7 +28,7 @@ Dokumen ini disusun dari sumber berikut. Bila ringkasan tugas A4 berbeda dengan 
 | **RF-A** | Rancangan arsitektur final (percakapan, sebelum Phase 0; belum berupa file) | Skema awal, RPC, RLS, Storage, alur sinkronisasi, Dexie v4 |
 | **RF-B** | Revisi keputusan final (backup v2/v3, retensi tombstone/audit, hak pengaturan, persetujuan pembersihan) | Tombstone tanpa isi, `restore` membawa data, `applied_mutations` tanpa isi, hak owner/member |
 | **RF-C** | Rancangan final pengalihan owner dan pengosongan snapshot | `owner_epoch`, `owner_transfers`, `admin_recover_owner`, constraint satu owner, `actor_kind` |
-| **P0V** | `docs/cloud-sync/PHASE-0-VERIFICATION.md` | Batas Free, D1–D8, Risiko A/B, Lampiran C (purge, D1–D6 hak akses) |
+| **P0V** | `docs/cloud-sync/PHASE-0-VERIFICATION.md` | Batas Free, D1–D8, Risiko A/B, Lampiran C (purge, D1–D6 hak akses). Sketsa purge C.3 usang sejak P0V revisi 3; acuan purge adalah §4.8 |
 | **P0S** | `docs/cloud-sync/PHASE-0-STAGING-AUDIT.md` | Kondisi nyata staging, timeout 8 s, default privileges, undangan in-app |
 | **A3** | `supabase/migrations/20261206091344_security_baseline.sql` | Lapisan D1/D2 sudah aktif di staging |
 | **KODE** | `src/db/*`, `src/types/index.ts`, `src/lib/validation.ts`, `src/lib/id.ts`, `src/features/*/repo.ts` | Bentuk data Dexie yang harus dicerminkan server |
@@ -74,7 +76,7 @@ erDiagram
     FAMILIES ||--o{ MEDIA_OBJECTS : "family_id"
     FAMILIES ||--o{ AUDIT_LOG : "family_id"
     FAMILIES ||--o{ APPLIED_MUTATIONS : "family_id"
-    DEVICES ||--o{ APPLIED_MUTATIONS : "device_id"
+    DEVICES ||--o{ APPLIED_MUTATIONS : "device_id (tanpa FK, AMD-1)"
     FAMILIES ||--o{ CLEANUP_BATCHES : "family_id"
     CLEANUP_BATCHES ||--o{ CLEANUP_ITEMS : "batch_id"
     DEVICES ||--o{ DEVICE_MEDIA_INVENTORY : "device_id"
@@ -609,17 +611,31 @@ Setiap langkah yang menghasilkan kegagalan di undangan yang ditemukan (6–11) j
 | `family_id` | `uuid` | tidak | PK (1), FK → `families(id)` |
 | `entity` | `text` | tidak | PK (2), `in ('profile','growth','meals','recipes','health','vaccines','milestones','documents','sleep','stools','diapers','setting')` |
 | `id` | `text` | tidak | PK (3), `~ '^[A-Za-z0-9_-]{1,64}$'` (sama dengan `validation.ts`). `entity = 'profile'` mewajibkan `id = 'main'`; `entity = 'setting'` mewajibkan `id in ('sleepTargetHours','sleepUseAgeRecommendation')` |
-| `data` | `jsonb` | **ya** | Isi record persis seperti di Dexie. `NULL` berarti tombstone. CHECK `pg_column_size(data) <= 65536`. Kunci identitas harus sama dengan `id`: `data->>'id' = id`, **kecuali** `entity = 'setting'`, yang di Dexie berbentuk `{key, value}` (`SettingRecord`), sehingga syaratnya `data->>'key' = id` |
+| `data` | `jsonb` | **ya** | Isi record persis seperti di Dexie. `NULL` berarti tombstone. CHECK ukuran `data is null or octet_length(data::text) <= 65536` **[revisi 9, AMD-8]**. Kunci identitas harus sama dengan `id`: `data->>'id' = id`, **kecuali** `entity = 'setting'`, yang di Dexie berbentuk `{key, value}` (`SettingRecord`), sehingga syaratnya `data->>'key' = id`. Bentuk CHECK identitas null-safe ada di bawah tabel |
 | `version` | `bigint` | tidak | `>= 1`. Naik setiap upsert, delete, dan restore |
-| `seq` | `bigint` | tidak | Dari `families.last_seq` |
-| `created_at`, `created_by`, `created_device` | `timestamptz`, `uuid`, `uuid` | tidak, tidak, ya | Diisi saat baris pertama kali dibuat. Tidak berubah setelah itu |
+| `seq` | `bigint` | tidak | Dari `internal.next_seq`. UNIQUE per keluarga **[revisi 9, AMD-6]** |
+| `created_at`, `created_by`, `created_device` | `timestamptz`, `uuid`, `uuid` | tidak, tidak, ya | Diisi saat baris pertama kali dibuat. Tidak berubah setelah itu. Tanpa default: semua diisi RPC. `*_by` dan `*_device` **tanpa FK** **[revisi 9, AMD-2]** |
 | `updated_at`, `updated_by`, `updated_device` | sama | tidak, tidak, ya | Perubahan terakhir, termasuk delete dan restore |
 | `deleted_at`, `deleted_by`, `deleted_device` | sama | ya | Metadata tombstone |
 
 - **CHECK tombstone [DISETUJUI RF-B]:** `(deleted_at is null) = (data is not null)`. Catatan aktif selalu punya isi; catatan terhapus selalu kosong.
+- **CHECK identitas null-safe [revisi 9, AMD-8]:** PostgreSQL menerima CHECK yang bernilai `NULL`, sehingga `data->>'id' = id` saja meloloskan `data` tanpa key `id`, dengan `id` JSON `null`, atau berupa array. Bentuk wajibnya:
+
+  ```sql
+  data is null
+  or (jsonb_typeof(data) = 'object'
+      and case when entity = 'setting'
+            then data ? 'key' and jsonb_typeof(data->'key') = 'string' and (data->>'key') = id
+            else data ? 'id'  and jsonb_typeof(data->'id')  = 'string' and (data->>'id')  = id
+          end)
+  ```
+
+  Semua fungsi di dalamnya `IMMUTABLE` di PostgreSQL 17.12 (diperiksa di katalog staging, M3 §15).
+- **Batas ukuran [revisi 9, AMD-8]:** `octet_length(data::text)` mengukur byte UTF-8 teks `jsonb` kanonik, bukan ukuran tersimpan yang bisa terkompresi seperti `pg_column_size` (revisi 8). Teks `jsonb` memuat spasi setelah `:` dan `,`, sehingga lebih panjang dari `JSON.stringify` klien. Validator server (M5) memakai ekspresi yang sama persis; validator klien memakai margin (M3 §5.1: tolak bila `JSON.stringify` > 60 000 byte).
+- **Nama constraint sebagai kontrak [revisi 9, AMD-5/AMD-6/AMD-8]:** `records_entity_valid`, `records_id_format`, `records_profile_id`, `records_setting_id`, `records_data_identity`, `records_data_size`, `records_tombstone_shape`, `records_version_positive`, `records_family_seq_key`, `one_active_sleep`. Handler `push_changes` (§7.2 langkah 3.4) dan fixture paritas M5 merujuk nama ini. Mengganti nama wajib lewat migration yang sekaligus memperbarui handler dan fixture.
 - **Index:**
   - PK `(family_id, entity, id)`;
-  - `records_family_seq on (family_id, seq)`, untuk pull;
+  - UNIQUE `records_family_seq_key on (family_id, seq)`, untuk pull **[revisi 9, AMD-6]**. Menggantikan index non-unique `records_family_seq` revisi 8, dengan pola query yang sama. Keunikan mencegah dua baris `records` berbagi seq, sehingga batas halaman pull tidak memotong satu seq (§7.3);
   - UNIQUE partial `one_active_sleep on (family_id) where entity = 'sleep' and deleted_at is null and (data->>'endAt') is null`. [DISETUJUI RF-A]
 - **RLS:** `SELECT using (public.is_member(family_id))`. Tanpa policy tulis.
 - **Grant:** `SELECT` untuk `authenticated`.
@@ -654,18 +670,43 @@ Setiap langkah yang menghasilkan kegagalan di undangan yang ditemukan (6–11) j
 - tambahan **[K10]**: `family_create`, `invite_accept`, `member_leave`, `device_register`, `device_retire`;
 - tambahan **[Q4-A, revisi 2]**: `invite_accept_failed`. Dicatat bila undangan ditemukan tetapi penerimaan gagal (email tidak cocok, kedaluwarsa, dicabut, sudah dipakai, atau cooldown). `note` berisi kode alasan, tanpa email dan tanpa kode undangan.
 
+**CHECK pasangan `(op, entity)` [revisi 9, AMD-9]:** satu CHECK `audit_log_op_entity_valid` berisi daftar tertutup pasangan berikut. Setiap cabang hanya memakai kolom `NOT NULL`, sehingga null-safe. Tidak ada CHECK pasangan `actor`/`actor_kind` atau kolom waktu.
+
+| `op` | `entity` |
+|---|---|
+| `create`, `update`, `delete`, `restore` | 12 entity record (§4.7) |
+| `media_register`, `media_upload`, `media_not_uploadable`, `media_reupload`, `media_cloud_delete`, `media_cloud_delete_failed` | `media` |
+| `family_create`, `family_archive` | `family` |
+| `member_join`, `member_remove`, `member_leave` | `member` |
+| `invite_create`, `invite_revoke`, `invite_accept`, `invite_accept_failed` | `invitation` |
+| `device_register`, `device_retire` | `device` |
+| `settings_update` | `settings` |
+| `owner_transfer_request`, `owner_transfer_cancel`, `owner_transfer_decline`, `owner_transfer_expire`, `owner_transfer_accept`, `owner_recovery` | `owner_transfer` |
+
+**Keputusan owner [finalisasi revisi 9]:** `owner_recovery` dipasangkan dengan entity `owner_transfer`. Pemasangan ini semula interpretasi M3 (M3 §13 butir 1), karena revisi 8 tidak memasangkan op dengan entity; owner menyetujuinya, sehingga pasangan ini bagian dari kontrak CHECK `audit_log_op_entity_valid` dan tidak lagi terbuka. Op media sudah masuk sekarang supaya M9/M10 tidak perlu mengubah CHECK.
+
 **Index:**
 - `(family_id, id desc)`, untuk riwayat;
 - `(family_id, entity, record_id, id desc) where op = 'delete'`, untuk `get_deleted_snapshot`;
-- `(id) where snapshot_purged_at is null`, untuk purge.
+- `(id) where before is not null or after is not null`, untuk purge **[revisi 9, AMD-10]**. Revisi 8 memakai `where snapshot_purged_at is null`. Predikat baru membuat baris keluar dari index setelah snapshot dikosongkan dan tidak memasukkan baris yang memang tanpa snapshot (misalnya `invite_accept_failed`).
 
 **Perlindungan append-only (Lampiran C.4):**
 1. Grant: `REVOKE ALL ... FROM PUBLIC, anon, authenticated, service_role`. Tidak ada grant `UPDATE`/`DELETE`/`TRUNCATE` untuk siapa pun selain pemilik.
-2. Trigger `BEFORE UPDATE OR DELETE` per baris: `DELETE` selalu ditolak. `UPDATE` hanya diterima untuk pengosongan snapshot yang sah (flag `app.audit_purge`, umur ≥ 12 bulan, hanya `before`/`after`/`snapshot_purged_at` yang berubah).
+2. Trigger `BEFORE UPDATE OR DELETE` per baris: `DELETE` selalu ditolak. `UPDATE` hanya diterima untuk pengosongan snapshot yang sah. **[Revisi 9, AMD-12]** Syaratnya, semuanya wajib:
+   1. `current_setting('app.audit_purge', true) = 'on'`;
+   2. `current_user = 'postgres'` (lapisan 5 Lampiran C.4; tambahan saja, bukan bukti identitas pemanggil);
+   3. `old.at < now() - interval '12 months'`;
+   4. `old.snapshot_purged_at is null`;
+   5. `old.before is not null or old.after is not null` (snapshot memang masih ada);
+   6. `new.before is null and new.after is null` (keduanya dikosongkan);
+   7. `new.snapshot_purged_at is not null`;
+   8. semua kolom lain (`id`, `family_id`, `at`, `actor`, `actor_kind`, `device_id`, `mutation_id`, `op`, `entity`, `record_id`, `version`, `note`) tidak berubah, dibandingkan dengan `IS NOT DISTINCT FROM`.
+
+   Penambahan kolom ke `audit_log` wajib memperbarui syarat 8 di migration yang sama.
 3. Trigger `BEFORE TRUNCATE` per statement menolak `TRUNCATE`.
 4. Fungsi trigger ada di `internal`.
 
-Trigger dibuat di **A4.2**. Fungsi purge dan jadwal `pg_cron` dibuat di migration pemeliharaan sesudahnya (§11), setelah uji A.1.
+Trigger dibuat di **A4.2**. Fungsi purge dan jadwal `pg_cron` dibuat di migration pemeliharaan sesudahnya (§11), setelah uji A.1. **[Revisi 9, AMD-10]** Kueri batch purge wajib memilih `where (before is not null or after is not null) and snapshot_purged_at is null and at < now() - interval '12 months'`. Sketsa P0V Lampiran C.3 yang hanya memakai `snapshot_purged_at is null` akan memilih baris tanpa snapshot, yang ditolak syarat 5 di atas sehingga seluruh batch gagal. Sejak P0V revisi 3, sketsa itu ditandai usang dan merujuk ke bagian ini; bagian ini dan trigger di atas adalah acuan implementasi.
 
 **RLS dan akses [PERLU KEPUTUSAN K5]:**
 - RF-A/RF-B mengizinkan `SELECT` lewat RLS `is_member`.
@@ -680,30 +721,50 @@ Tabel ini menyimpan **identitas mutasi** dan **hasil pemrosesan pertamanya** dal
 
 | Kolom | Tipe | Null | CHECK | Keterangan |
 |---|---|---|---|---|
-| `family_id` | `uuid` | tidak | | PK (1) |
+| `family_id` | `uuid` | tidak | | PK (1), FK → `families(id)` (NO ACTION) **[revisi 9, AMD-1]** |
 | `mutation_id` | `uuid` | tidak | | PK (2). UUIDv7 dari klien. **Kunci idempotensi**, lintas perangkat (Q3) |
-| `device_id` | `uuid` | tidak | | Perangkat yang pertama kali mengirim mutasi ini |
+| `device_id` | `uuid` | tidak | | Perangkat yang pertama kali mengirim mutasi ini. **Tanpa FK** ke `devices` **[revisi 9, AMD-1]**, sama dengan `audit_log.device_id` |
 | `client_seq` | `bigint` | tidak | `> 0` | `client_seq` saat pertama kali dikirim |
 | `payload_hash` | `bytea` | tidak | `octet_length = 32` | [revisi 4] SHA-256 dari bentuk kanonik isi mutasi (§7.2.3). Hanya hash: isi tidak bisa direkonstruksi darinya |
 | `payload_hash_version` | `smallint` | tidak | `in (1)`; daftar hanya bertambah lewat migration | [revisi 5] Versi aturan kanonisasi yang dipakai untuk `payload_hash` baris ini (§7.2.3). Tidak pernah diubah setelah ditulis |
 | `entity` | `text` | tidak | sama dengan `records.entity` | [revisi 4] Target mutasi, untuk membaca ulang state server saat retry `conflict` |
 | `record_id` | `text` | tidak | `~ '^[A-Za-z0-9_-]{1,64}$'` | [revisi 4] Idem |
 | `status` | `smallint` | tidak | `between 1 and 4` | `1 applied`, `2 conflict`, `3 rejected`, `4 invariant` |
-| `version` | `bigint` | ya | | `applied`: versi record setelah mutasi. `conflict`: versi server saat konflik terdeteksi |
+| `version` | `bigint` | ya | | `applied`: versi record setelah mutasi. `conflict`: versi server saat konflik terdeteksi. **`0`** bila record tidak ada (`not_found`, dan `noop_already_deleted` untuk delete pada record yang tidak ada) **[revisi 9, AMD-4]** |
 | `seq` | `bigint` | ya | | `applied` yang mengubah record: seq yang dialokasikan. Null untuk `applied` tanpa perubahan |
 | `result_code` | `text` | ya | `~ '^[a-z_]{1,40}$'` | [revisi 4] Rincian hasil (tabel di bawah) |
 | `result_field` | `text` | ya | `~ '^[A-Za-z0-9_.\[\]]{1,64}$'` | [revisi 4] Nama field yang gagal validasi (`rejected`). Nama saja, tidak pernah nilai |
-| `applied_at` | `timestamptz` | tidak | | `now()` |
+| `applied_at` | `timestamptz` | tidak | | Default `now()` |
 
 **CHECK per status (kombinasi kolom yang sah):**
 
 | `status` | `version` | `seq` | `result_code` | `result_field` |
 |---|---|---|---|---|
 | 1 `applied`, mengubah record | wajib | wajib | null | null |
-| 1 `applied`, tanpa perubahan | wajib (versi saat itu) | null | `noop_identical` (upsert dengan isi identik) atau `noop_already_deleted` (delete pada tombstone) | null |
-| 2 `conflict` | wajib (versi server saat itu) | null | `version_mismatch`, `deleted` (target sudah tombstone), atau `not_deleted` (restore pada baris aktif) | null |
-| 3 `rejected` | null | null | wajib: kode validator, misalnya `unknown_entity`, `unknown_field`, `invalid_type`, `invalid_enum`, `out_of_range`, `too_long`, `too_large`, `missing_data`, `invalid_id` (daftar final di M5) | opsional |
+| 1 `applied`, tanpa perubahan | wajib, `>= 0` (versi saat itu; `0` bila record tidak ada) | null | **hanya** `noop_already_deleted` (delete pada tombstone atau pada record yang tidak ada) **[revisi 9, AMD-4, AMD-13]** | null |
+| 2 `conflict` | wajib, `>= 0` (versi server saat itu; `0` bila record tidak ada) | null | `version_mismatch`, `deleted` (target sudah tombstone), `not_deleted` (restore pada baris aktif), atau `not_found` (record tidak ada) **[revisi 9, AMD-4]** | null |
+| 3 `rejected` | null | null | wajib: kode validator, misalnya `unknown_field`, `invalid_type`, `invalid_enum`, `out_of_range`, `too_long`, `too_large`, `missing_data` (daftar final di M5), atau `record_constraint` (pelanggaran CHECK `records_*`, §7.2 langkah 3.4) **[revisi 9, AMD-5]**. `unknown_entity` dan `invalid_id` tidak pernah tersimpan di sini: entity/id yang tidak sah ditolak lebih awal sebagai `invalid_batch` (§7.2 langkah 1), karena CHECK `entity`/`record_id` tabel ini akan menolak barisnya | opsional |
 | 4 `invariant` | null | null | wajib: `sleep_active_exists` (daftar tertutup, bertambah hanya lewat migration) | null |
+
+**`noop_identical` dihapus [revisi 9, AMD-13].** Revisi 8 mengizinkan `applied` tanpa perubahan dengan kode `noop_identical` bila isi mutasi identik dengan isi server (RF-B §5). Keputusan owner atas review M3 (M3-Q7 final) **membatalkan** aturan itu dan **menyimpang dari RF-B §5**: server tidak pernah membandingkan isi mutasi dengan isi record tersimpan. Kode `noop_identical` tidak lagi sah di CHECK, di respons, maupun sebagai tindakan klien.
+
+**Bentuk SQL CHECK `applied_mutations_result_shape` [revisi 9, AMD-4, AMD-13].** Setiap perbandingan pada kolom nullable didahului `IS NOT NULL`, supaya tidak ada kombinasi yang lolos karena CHECK bernilai `NULL`:
+
+```sql
+   (status = 1 and version is not null and version >= 1 and seq is not null and seq >= 1
+      and result_code is null and result_field is null)
+or (status = 1 and version is not null and version >= 0 and seq is null
+      and result_code is not null and result_code in ('noop_already_deleted')
+      and result_field is null)
+or (status = 2 and version is not null and version >= 0 and seq is null
+      and result_code is not null
+      and result_code in ('version_mismatch','deleted','not_deleted','not_found')
+      and result_field is null)
+or (status = 3 and version is null and seq is null and result_code is not null)
+or (status = 4 and version is null and seq is null
+      and result_code is not null and result_code in ('sleep_active_exists')
+      and result_field is null)
+```
 
 **Kolom minimum dan alasannya:** **hasil inti** setiap mutasi (§7.2.2) terdiri atas `status`, `version`, `seq`, `result_code`, dan `result_field`, dan seluruhnya tersimpan di kolom ini. Bagian respons yang tidak disimpan hanya `server` pada `conflict`, yang dibaca langsung dari `records` memakai `entity` + `record_id` saat respons disusun (§7.2.2). `payload_hash` dan `payload_hash_version` dibutuhkan untuk validasi pengiriman ulang (§7.2.1, §7.2.3). `base_version` dan `op` tidak disimpan terpisah karena sudah tercakup di `payload_hash` dan tidak dibutuhkan di respons.
 
@@ -716,7 +777,7 @@ Tabel ini menyimpan **identitas mutasi** dan **hasil pemrosesan pertamanya** dal
   - *Manfaat:* menegakkan di database bahwa satu `client_seq` dari satu perangkat hanya pernah mewakili **satu** mutasi.
   - *Tidak bertentangan dengan PK `(family_id, mutation_id)`:* baris **hanya** ditulis saat sebuah `mutation_id` diproses pertama kali. Pengiriman ulang dalam bentuk apa pun (§7.2.1, kasus D1–D4) **tidak** menulis baris dan **tidak** mengubah baris yang ada. Jadi tidak pernah ada dua pasangan `(device_id, client_seq)` untuk satu `mutation_id`, atau sebaliknya.
   - *Invarian:* untuk setiap perangkat, semua baris miliknya punya `client_seq ≤ devices.applied_client_seq`. Mutasi baru hanya diproses bila `client_seq >` watermark. Pelanggaran UNIQUE hanya mungkin dari bug atau race (dicegah `lock_family`), dan diperlakukan sebagai error tak terduga yang membatalkan seluruh panggilan (§7.2 langkah 4).
-  - Baris tidak pernah di-UPDATE. Trigger `BEFORE UPDATE` menolak perubahan, sama seperti `audit_log`; DELETE hanya lewat pemadatan K7 (ditunda) atau penghapusan keluarga.
+  - Baris tidak pernah di-UPDATE. Trigger `BEFORE UPDATE` menolak perubahan, sama seperti `audit_log`. DELETE hanya lewat pemadatan K7 (ditunda). Penghapusan permanen keluarga **di luar Phase 1**; keluarga hanya diarsipkan **[revisi 9, AMD-11]**.
 - **Biaya ruang [revisi 4]:** kolom baru (`payload_hash` 32 byte, `entity`, `record_id` sampai 64 byte, `result_*` biasanya null) kira-kira menggandakan ukuran baris dibanding estimasi Risiko B (3–6 MB per tahun), menjadi sekitar **6–12 MB per tahun** termasuk index. Tetap lebih kecil dari `audit_log` (10–50 MB per tahun). Diukur nyata di Lampiran A P0V butir 15.
 - **Bentuk kolom [K6, dipertahankan]:** RF-B menulis `result jsonb {status, version, seq}`, sedangkan Risiko B menyarankan kolom terpisah. Dokumen ini memakai kolom terpisah, dan revisi 4 hanya menambah kolom terpisah lain. Tidak ada kolom JSONB respons.
 - **RLS:** aktif, tanpa policy. Tanpa grant (G3).
@@ -858,7 +919,19 @@ kode dibagikan langsung (bukan lewat server) ───────────�
 2. Lock itu dipegang sampai COMMIT. Kunci dua-`int` milik purge tidak bentrok dengan kunci ini (Lampiran C.3).
 3. `internal.next_seq(fid, n)` menjalankan `update families set last_seq = last_seq + n returning last_seq`.
 
-Karena semua penulis seq berurutan dan baru melepas lock saat COMMIT, perangkat yang membaca `seq > cursor` tidak akan pernah melewatkan seq yang lebih kecil yang ter-commit belakangan.
+Karena semua penulis seq berurutan dan baru melepas lock saat COMMIT, perangkat yang membaca `seq > cursor` tidak akan pernah melewatkan seq yang lebih kecil yang ter-commit belakangan, **asalkan** pembacaan dibatasi oleh high-water mark dan dilakukan dalam satu snapshot (§7.3, revisi 9). Pembacaan multi-statement tanpa batas atas dapat melewatkan seq yang COMMIT di antara dua statement.
+
+**Invarian seq [revisi 9, AMD-6]:**
+
+| # | Invarian | Penegak |
+|---|---|---|
+| I1 | Setiap alokasi seq terjadi di transaksi yang memegang `lock_family(fid)` sampai COMMIT | RPC M6/M7/M8/M9/M10/M11 (review + tes). `next_seq` M1 tidak memeriksa lock sendiri |
+| I2 | Setiap baris yang **berubah dan dapat di-pull** menerima seq baru; satu nilai seq dipakai oleh tepat **satu** baris di seluruh tabel yang ditarik `pull_changes` | RPC; UNIQUE `records_family_seq_key` untuk `records`. Untuk tabel M1 (`devices`, `family_members`, `owner_transfers`, index `(family_id, seq)` non-unique) keunikan dijamin aturan ini dan batas halaman §7.3 |
+| I3 | Pembaruan yang tidak perlu disinkronkan **tidak** mengalokasikan seq: `devices.applied_client_seq` dan `devices.last_seen_at` yang diubah `push_changes` | M8 |
+| I4 | Seq tidak pernah dipakai ulang. Savepoint atau transaksi yang di-rollback ikut mengembalikan `families.last_seq` | `next_seq` (UPDATE baris `families`) |
+| I5 | Lubang seq normal: baris yang berubah lagi meninggalkan seq lamanya. `pull_changes` wajib tahan lubang (§7.3) | M8 |
+
+Dari I1: bila `families.last_seq = H` sudah ter-commit dan terbaca, setiap seq ≤ `H` berasal dari transaksi yang sudah COMMIT.
 
 **Invarian yang dites:** semua RPC yang menulis `seq` memanggil `lock_family` lebih dulu. Ini termasuk `create_family`, `accept_invitation`, `remove_member`, `leave_family`, `register_device`, `retire_device`, RPC owner transfer, `update_family_settings`, `push_changes`, RPC media, dan `admin_recover_owner`. Pemeriksaannya dengan tes SQL konkuren dan pemindaian teks definisi fungsi.
 
@@ -877,10 +950,11 @@ Format satu mutasi:
 **Langkah [DISETUJUI RF-A/RF-B/D8; rincian USULAN]:**
 
 1. **Validasi panggilan.**
+   - **Bentuk argumen [revisi 9, AMD-5]:** `p_mutations` array JSON; setiap elemen objek dengan `mutation_id` (UUID valid), `client_seq` (bilangan bulat > 0 dalam rentang `bigint`), `entity` (salah satu dari 12 nilai `records.entity`), `id` (cocok regex `records.id` beserta aturan `profile`/`setting`), `op` (`upsert`/`delete`/`restore`), `base_version` (bilangan bulat ≥ 0), dan `data` (objek untuk upsert/restore; tidak ada atau `null` untuk delete). Pelanggaran → `invalid_batch`, tanpa error cast mentah. Entity/id yang tidak sah harus ditolak di sini, karena baris `applied_mutations` (CHECK `entity`/`record_id`) tidak bisa menyimpannya sebagai `rejected`, dan error saat INSERT akan membatalkan batch berulang kali. Klien mengkarantina mutasi malformed di outbox tanpa membuangnya.
    - Ukuran panggilan: ≤ 200 mutasi dan ≤ 1 MB (`too_large`).
    - `p_protocol` ≥ versi protokol minimum (`client_outdated`, K13).
    - Pemanggil adalah anggota aktif (`not_member`) dan keluarga berstatus `active` (`family_archived`).
-   - `devices.id = p_device_id`, `family_id` cocok, `user_id = auth.uid()`, dan perangkat belum pensiun (`device_retired`).
+   - `devices.id = p_device_id`, `family_id` cocok, `user_id = auth.uid()` (selain itu `unknown_device` **[revisi 9, AMD-5]**), dan perangkat belum pensiun (`device_retired`).
    - `client_seq` dalam satu panggilan naik tegas, dan setiap `mutation_id` muncul paling banyak sekali dalam satu panggilan (`invalid_batch`) [revisi 4].
    - **Guard kompatibilitas hash [revisi 7; urutan ditegaskan di revisi 8]** (§7.2.3 aturan 7). Guard berjalan **sebelum hash mutasi dihitung atau data mutasi dibaca/ditulis**. Hash kanari adalah bagian dari guard itu sendiri; hash mutasi bukan. Urutannya wajib:
      1. bandingkan `current_setting('server_version_num')` dengan `internal.hash_v1_verified_server_versions()`;
@@ -901,7 +975,7 @@ Format satu mutasi:
       - `client_seq <= devices.applied_client_seq` (kasus N1): **`seq_reused`**. Tidak diterapkan, tidak dicatat, watermark tetap. Klien menghentikan sinkronisasi perangkat itu, menyimpan outbox, melakukan registrasi ulang (`device_id` baru, §4.5.1), lalu mengirim ulang outbox dengan `mutation_id` yang sama. Mutasi yang ternyata sudah diterapkan tertangkap di langkah 3.2.
       - `client_seq > watermark` (kasus N2): lanjut ke subtransaksi.
       - Revisi 3 menghapus `duplicate_unknown` dari langkah ini; revisi 4 tidak mengubah itu.
-   4. **Subtransaksi** (`BEGIN … EXCEPTION`), supaya satu mutasi yang ditolak tidak membatalkan mutasi lain. Handler `EXCEPTION` hanya menangkap kondisi yang **diperkirakan**, dengan SQLSTATE yang terdaftar: kode validasi dari `validate_record` dan `unique_violation` (`23505`) **khusus** untuk `one_active_sleep`. Tidak ada `WHEN OTHERS`. Semua kondisi lain diteruskan ke luar dan menjadi error tak terduga (langkah 4 di bawah) [revisi 5].
+   4. **Subtransaksi** (`BEGIN … EXCEPTION`), supaya satu mutasi yang ditolak tidak membatalkan mutasi lain. Handler `EXCEPTION` hanya menangkap kondisi yang **diperkirakan**, dengan SQLSTATE yang terdaftar: kode validasi dari `validate_record`, `unique_violation` (`23505`) **khusus** untuk `one_active_sleep`, dan `check_violation` (`23514`) **khusus** untuk daftar tertutup constraint `records_*` [revisi 9]. Tidak ada `WHEN OTHERS`. Semua kondisi lain diteruskan ke luar dan menjadi error tak terduga (langkah 4 di bawah) [revisi 5].
 
       **Penanganan `unique_violation` [revisi 6]:**
       - SQLSTATE `23505` saja **tidak** cukup untuk menyimpulkan `sleep_active_exists`. Di dalam subtransaksi ada beberapa UNIQUE lain yang bisa dilanggar, misalnya PK `records`, PK `applied_mutations`, dan `applied_mutations_device_seq`.
@@ -910,29 +984,46 @@ Format satu mutasi:
       - Pelanggaran UNIQUE lain di-raise ulang tanpa diubah (`RAISE;` di dalam handler, sehingga SQLSTATE dan pesan asli tetap). Error itu menjadi error tak terduga yang membatalkan **seluruh** transaksi `push_changes` (langkah 4), tanpa hasil parsial dan tanpa kenaikan watermark.
       - Nama `one_active_sleep` menjadi bagian kontrak: mengganti nama index wajib lewat migration yang sekaligus memperbarui handler, dan dicek oleh tes §15 butir 28.
 
+      **Penanganan `check_violation` [revisi 9, AMD-5]:**
+      - Handler `WHEN check_violation` membaca `GET STACKED DIAGNOSTICS` (`SCHEMA_NAME`, `TABLE_NAME`, `CONSTRAINT_NAME`).
+      - **Hanya** bila `public.records` dan constraint termasuk daftar tertutup `records_entity_valid`, `records_id_format`, `records_profile_id`, `records_setting_id`, `records_data_identity`, `records_data_size`, `records_tombstone_shape`, `records_version_positive`, savepoint mutasi itu di-rollback dan hasilnya `rejected {code: 'record_constraint', field: <nama constraint>}`. Daftar tertutup, bukan pola `records_%`, supaya constraint baru tidak tertelan otomatis.
+      - CHECK lain (`applied_mutations`, `audit_log`, tabel lain) di-`RAISE;` ulang dan menjadi error tak terduga (langkah 4).
+      - Lapis pertama tetap paritas validator: `validate_record` (M5) memeriksa setiap kondisi `records_*` dengan ekspresi yang sama, dan fixture M5 membandingkan daftar constraint di katalog dengan daftar yang diperiksa validator. Handler ini lapis kedua, supaya ketidaksesuaian validator tidak membuat sinkronisasi perangkat macet.
+
       Isi subtransaksi:
-      - `internal.validate_record(entity, id, data)` dijalankan untuk `upsert`/`restore` (whitelist field per entity, tipe, enum, rentang, `TEXT_MAX`, ≤ 64 KB). Gagal: `rejected {code, field}`.
-      - Baca baris saat ini dengan `FOR UPDATE`, lalu bandingkan:
+      - `internal.validate_record(entity, id, data)` dijalankan untuk `upsert`/`restore` (whitelist field per entity, tipe, enum, rentang, `TEXT_MAX`, ukuran `octet_length(data::text) <= 65536`). Gagal: `rejected {code, field}`.
+      - Baca baris saat ini dengan `FOR UPDATE`, lalu terapkan tabel keputusan berikut **[ditulis ulang di revisi 9, AMD-4 dan AMD-13]**. Server **tidak pernah** membandingkan isi mutasi dengan isi record tersimpan; keputusan hanya bergantung pada `op`, keberadaan baris, status tombstone, dan `base_version` vs `version`:
 
-        | Kondisi | Hasil |
-        |---|---|
-        | `upsert`, baris belum ada, `base_version = 0` | insert, `version = 1` → `applied` |
-        | `upsert`, baris aktif, `base_version = version` | update → `applied` |
-        | `upsert`, baris aktif, `base_version ≠ version` | `conflict {server: data, version}`. Bila `data` server identik dengan `data` mutasi: `applied` tanpa perubahan (RF-B §5) |
-        | `upsert`, baris sudah tombstone | `conflict {deleted: true, version}` |
-        | `delete`, baris aktif, `base_version = version` | `before` disalin ke audit, `data = null`, `deleted_*` diisi, `version + 1` → `applied` |
-        | `delete`, baris sudah tombstone | `applied` (idempoten, tanpa perubahan) [USULAN] |
-        | `delete`, `base_version ≠ version` | `conflict` |
-        | `restore`, tombstone, `base_version = version`, `data` valid | `data` diisi, `deleted_*` dikosongkan, `version + 1` → `applied` |
-        | `restore` pada baris aktif | `conflict` |
+        | # | Op | Baris | Kondisi | Hasil | `result_code` | `version` disimpan | Perubahan / seq / audit |
+        |---|---|---|---|---|---|---|---|
+        | 1 | upsert | tidak ada | `base_version = 0` | `applied` | — | 1 | INSERT / seq baru / `create` |
+        | 2 | upsert | tidak ada | `base_version > 0` | `conflict` | `not_found` | 0 | tidak |
+        | 3 | upsert | aktif | `base_version = version`, isi apa pun **termasuk identik** | `applied` | — | v+1 | UPDATE / seq baru / `update` |
+        | 4 | upsert | aktif | `base_version ≠ version`, isi apa pun **termasuk identik** | `conflict` | `version_mismatch` | v | tidak |
+        | 5 | upsert | tombstone | apa pun | `conflict` | `deleted` | v | tidak |
+        | 6 | delete | tidak ada | apa pun | `applied` tanpa perubahan | `noop_already_deleted` | 0 | tidak |
+        | 7 | delete | aktif | `base_version = version` | `applied` | — | v+1 | `before` ke audit, `data = null`, `deleted_*` diisi / seq baru / `delete` |
+        | 8 | delete | aktif | `base_version ≠ version` | `conflict` | `version_mismatch` | v | tidak |
+        | 9 | delete | tombstone | apa pun | `applied` tanpa perubahan | `noop_already_deleted` | v | tidak |
+        | 10 | restore | tidak ada | apa pun | `conflict` | `not_found` | 0 | tidak |
+        | 11 | restore | aktif | apa pun | `conflict` | `not_deleted` | v | tidak |
+        | 12 | restore | tombstone | `base_version = version`, `data` valid | `applied` | — | v+1 | `data` diisi, `deleted_*` dikosongkan / seq baru / `restore` |
+        | 13 | restore | tombstone | `base_version ≠ version` | `conflict` | `version_mismatch` | v | tidak |
+        | 14 | upsert/restore | — | melanggar `one_active_sleep` | `invariant` | `sleep_active_exists` | null | savepoint di-rollback |
+        | 15 | upsert/restore | — | `validate_record` gagal | `rejected` | kode validator | null | tidak |
+        | 16 | upsert/restore | — | pelanggaran CHECK `records_*` (daftar tertutup di atas) | `rejected` | `record_constraint` | null | savepoint di-rollback |
 
-      - `result_code` untuk `conflict` [revisi 4]: `deleted` bila target sudah tombstone (upsert); `not_deleted` bila `restore` pada baris aktif; `version_mismatch` untuk semua kasus `base_version ≠ version` lainnya.
+        "Tidak ada" = baris belum pernah ada di server; dibedakan dari tombstone lewat kode (`not_found`/`version 0` vs `deleted`/`noop_already_deleted` dengan `version ≥ 2`).
+
+        **Penyimpangan dari RF-B §5 [revisi 9, AMD-13]:** revisi 8 baris 3 tabel ini memberi `applied` tanpa perubahan (`noop_identical`) bila `base_version ≠ version` tetapi isi identik. Aturan itu **dibatalkan**. Dua perangkat yang mengirim isi identik bersamaan menghasilkan satu `applied` dan satu `version_mismatch`; klien kedua menyelesaikannya tanpa mutasi baru (§8.1). Upsert identik dengan `base_version = version` tetap menaikkan versi dan menulis audit `update`.
+
+      - `result_code` untuk `conflict` [revisi 4, dilengkapi revisi 9]: `deleted` bila target sudah tombstone (upsert); `not_deleted` bila `restore` pada baris aktif; `not_found` bila record tidak ada (upsert dengan `base_version > 0`, atau restore); `version_mismatch` untuk semua kasus `base_version ≠ version` lainnya.
       - Pelanggaran unique index `one_active_sleep` (diverifikasi lewat `CONSTRAINT_NAME`, lihat di atas) → `invariant {code: 'sleep_active_exists'}`. Pelanggaran UNIQUE lain → error tak terduga.
-      - Bila `applied` dan record berubah: alokasikan seq, tulis `audit_log` (`before`, `after`, actor, device, mutation_id), lalu tulis `applied_mutations` dengan status 1, `version`, dan `seq`.
-      - Bila `applied` tanpa perubahan (isi identik, atau delete pada tombstone): tulis `applied_mutations` dengan status 1, `version` saat itu, `seq` null, dan `result_code` `noop_identical`/`noop_already_deleted`. Tanpa audit dan tanpa seq baru.
+      - Bila `applied` dan record berubah: alokasikan seq dengan `next_seq(fid, 1)` di dalam savepoint (I4), tulis `records` (`*_at = now()`, `*_by = auth.uid()`, `*_device = p_device_id`), tulis audit lewat `internal.write_audit(..., p_device_id, mutation_id)` (§9), lalu tulis `applied_mutations` dengan status 1, `version`, dan `seq`.
+      - Bila `applied` tanpa perubahan (**hanya** delete pada tombstone atau pada record yang tidak ada): tulis `applied_mutations` dengan status 1, `version` saat itu (`0` bila tidak ada), `seq` null, dan `result_code` `noop_already_deleted`. Tanpa audit dan tanpa seq baru.
       - Bila `conflict`, `rejected`, atau `invariant`: tulis `applied_mutations` dengan status 2/3/4 beserta `version`/`result_code`/`result_field` sesuai §4.9, tanpa audit. Mutasi ini dianggap "terpakai" (D8), dan penyelesaian konfliknya dikirim sebagai mutasi baru dengan `mutation_id` baru.
       - Semua baris ditulis bersama `device_id`, `client_seq`, `payload_hash`, `entity`, dan `record_id` mutasi ini.
-   5. Naikkan `devices.applied_client_seq` ke `client_seq` mutasi ini, **hanya** untuk hasil terminal dari subtransaksi (langkah 3.4). Pengiriman ulang (langkah 3.2), `mutation_id_reused`, dan `seq_reused` **tidak** mengubah watermark [revisi 4].
+   5. Naikkan `devices.applied_client_seq` ke `client_seq` mutasi ini, **hanya** untuk hasil terminal dari subtransaksi (langkah 3.4). Pembaruan ini dan `last_seen_at` tidak mengalokasikan seq (I3, revisi 9). Pengiriman ulang (langkah 3.2), `mutation_id_reused`, dan `seq_reused` **tidak** mengubah watermark [revisi 4].
 4. Hanya **hasil terminal** (`applied`, `conflict`, `rejected`, `invariant`) yang menaikkan watermark.
 
    **Rollback seluruh batch pada error tak terduga [ditegaskan di revisi 5]:**
@@ -977,6 +1068,7 @@ Format satu mutasi:
   - bila `stored.status` lain, klien memperlakukan isi lama sesuai status itu (`stored.code`/`stored.field` memberi alasannya), lalu mengirim isi baru sebagai mutasi baru. Untuk `stored.status = conflict`, state server terbaru diambil lewat `pull_changes`, karena `stored` tidak memuat `server`;
   - entri outbox lama ditandai selesai. Tidak ada data lokal yang dihapus.
 - **Perbandingan hash memakai versi kanonisasi milik baris tersimpan** (§7.2.3). Perbedaan versi kanonisasi saja tidak pernah menghasilkan D4.
+- **Dasar pengenalan duplikat [revisi 9, AMD-13]:** hanya `(family_id, mutation_id)` dan `payload_hash` **mutasi**. Kesamaan isi mutasi dengan `records.data` tidak pernah membuat mutasi baru dianggap duplikat atau noop.
 - **Tabrakan UUIDv7 yang sungguhan** antara dua mutasi berbeda praktis mustahil (≥ 74 bit acak per milidetik). Bila terjadi, hasilnya juga D4, yang terlihat dan bisa dipulihkan.
 - Duplikat **di dalam satu panggilan** ditolak lebih awal oleh validasi panggilan (`invalid_batch`), sehingga D1–D4 hanya terjadi antar-panggilan.
 
@@ -989,17 +1081,17 @@ Setiap respons per mutasi terdiri atas dua bagian:
 | Status | Hasil inti (`version`, `seq`, `code`, `field`) | `server` | Pemrosesan pertama (`replayed: false`) | Pengiriman ulang (`replayed: true`, D1–D3) |
 |---|---|---|---|---|
 | `applied`, record berubah | `version`, `seq`, `null`, `null` | tidak ada | hasil inti | hasil inti yang sama |
-| `applied`, tanpa perubahan | `version`, `null`, `noop_identical`/`noop_already_deleted`, `null` | tidak ada | hasil inti | hasil inti yang sama |
-| `conflict` | `version` (versi server saat konflik pertama), `null`, `version_mismatch`/`deleted`/`not_deleted`, `null` | **ada** | hasil inti + `server` saat konflik terdeteksi (`server.version = version`) | hasil inti yang sama + `server` **dibaca ulang** dari `records` saat retry (`server.version ≥ version`) |
-| `rejected` | `null`, `null`, kode validator, nama field atau `null` | tidak ada | hasil inti | hasil inti yang sama |
+| `applied`, tanpa perubahan | `version` (`0` bila record tidak ada), `null`, `noop_already_deleted`, `null` | tidak ada | hasil inti | hasil inti yang sama |
+| `conflict` | `version` (versi server saat konflik pertama; `0` bila record tidak ada), `null`, `version_mismatch`/`deleted`/`not_deleted`/`not_found`, `null` | **ada** | hasil inti + `server` saat konflik terdeteksi (`server.version = version`) | hasil inti yang sama + `server` **dibaca ulang** dari `records` saat retry (`server.version ≥ version`) |
+| `rejected` | `null`, `null`, kode validator atau `record_constraint` (revisi 9), nama field / nama constraint atau `null` | tidak ada | hasil inti | hasil inti yang sama |
 | `invariant` | `null`, `null`, `sleep_active_exists`, `null` | tidak ada | hasil inti | hasil inti yang sama |
 | `seq_reused` (N1) | semua `null` | tidak ada | `{status, replayed: false}` | tidak ada retry: tidak pernah disimpan |
 | `mutation_id_reused` (D4) | semua `null`; ditambah `stored` | tidak ada | `{status, replayed: false, stored: <hasil inti baris tersimpan>}` | — (setiap pengiriman dengan isi berbeda menghasilkan respons D4 yang sama) |
 
-**Bentuk `server`** (hanya `conflict`):
-- record aktif: `{version, deleted: false, data}`;
-- tombstone: `{version, deleted: true}` tanpa `data`;
-- record tidak ada sama sekali (hanya mungkin lewat penghapusan keluarga): `{version: 0, deleted: true}`.
+**Bentuk `server`** (hanya `conflict`) **[revisi 9, AMD-4]:**
+- record aktif: `{version, exists: true, deleted: false, data}`;
+- tombstone: `{version, exists: true, deleted: true}` tanpa `data`;
+- record tidak ada: `{version: 0, exists: false, deleted: false}`. Revisi 8 menulis bentuk `{version: 0, deleted: true}` "hanya mungkin lewat penghapusan keluarga"; itu diganti karena record yang tidak ada adalah kasus normal (`not_found`) dan penghapusan keluarga di luar Phase 1. Pada retry, `server` dibaca ulang, sehingga record yang kemudian dibuat perangkat lain terlihat `exists: true`.
 
 **Catatan `conflict`:**
 - `version` dan `code` di hasil inti adalah fakta saat konflik **pertama kali** terdeteksi, dan tidak berubah pada retry atau di `stored`.
@@ -1018,6 +1110,7 @@ Setiap respons per mutasi terdiri atas dua bagian:
 - Masukan: objek `jsonb_build_object('entity', entity, 'id', id, 'op', op, 'base_version', base_version, 'data', data)`. Untuk `delete`, `data` bernilai JSON `null`.
 - Serialisasi: **keluaran `jsonb::text` PostgreSQL 17.12**, yaitu versi staging saat M3 diterapkan. Urutan key, key ganda, dan spasi dinormalisasi oleh `jsonb`. Angka **tidak** dinormalisasi lebih jauh: `1` dan `1.0` berbeda.
 - Hash: `sha256(convert_to(<teks>, 'UTF8'))` dengan fungsi bawaan `sha256(bytea)`.
+- **Volatilitas [revisi 9, AMD-12]:** `internal.mutation_hash_v1(p_entity text, p_id text, p_op text, p_base_version bigint, p_data jsonb) returns bytea` dideklarasikan **`STABLE`**, tidak `STRICT`. Katalog PostgreSQL 17.12 di staging: `jsonb_build_object` dan `convert_to` = `STABLE`, `jsonb_out` dan `sha256` = `IMMUTABLE`; fungsi yang memanggil fungsi `STABLE` tidak boleh `IMMUTABLE`. Kata "immutable" di dokumen ini merujuk ke **kontrak hasil**, bukan atribut volatilitas.
 
 **Yang immutable adalah kontraknya, bukan teks fungsinya [revisi 6]:**
 - Untuk setiap masukan, `internal.mutation_hash_v1` **wajib** menghasilkan hash yang **persis sama** dengan yang dihasilkan PostgreSQL 17.12 menurut kontrak di atas. Itulah yang menjamin hash historis tetap cocok saat retry.
@@ -1055,7 +1148,7 @@ Setiap respons per mutasi terdiri atas dua bagian:
    - Versi kanonisasi baru (aturan 3) boleh diperkenalkan untuk mutasi baru, tetapi **tidak** menggantikan kewajiban kompatibilitas `_v1` untuk baris lama.
 
 7. **Guard kompatibilitas hash di dalam `push_changes` [revisi 7]:**
-   - **Daftar versi terverifikasi:** `internal.hash_v1_verified_server_versions()` adalah fungsi `IMMUTABLE` milik `postgres` di `internal`, tanpa grant. Ia mengembalikan array konstan `server_version_num` yang sudah terbukti lolos semua vektor emas. Nilai awalnya `{170012}` (PostgreSQL 17.12). Daftar hanya bisa diubah lewat migration; tidak ada tabel atau pengaturan yang bisa diubah saat runtime.
+   - **Daftar versi terverifikasi:** `internal.hash_v1_verified_server_versions()` adalah fungsi `IMMUTABLE` milik `postgres` di `internal`, tanpa grant, dengan tipe hasil **`integer[]`** **[revisi 9, AMD-12]** (pembanding: `current_setting('server_version_num')::integer = any(...)`). Ia mengembalikan array konstan `server_version_num` yang sudah terbukti lolos semua vektor emas. Nilai awalnya `{170012}` (PostgreSQL 17.12). Daftar hanya bisa diubah lewat migration; tidak ada tabel atau pengaturan yang bisa diubah saat runtime.
    - **Vektor kanari:** beberapa vektor emas (misalnya lima, mewakili urutan key, escape Unicode, angka desimal/eksponen, nesting, dan satu record nyata) ditanam sebagai konstanta di `push_changes`, lengkap dengan `vector_id`-nya. **Hash kanari** dihitung dengan `_v1` di setiap panggilan, sebagai bagian dari guard, dan hanya bila versi server terdaftar. Biayanya beberapa `sha256` per panggilan, yang dapat diabaikan. Hash kanari berbeda dari **hash mutasi**, yaitu `payload_hash` mutasi klien, yang hanya dihitung setelah guard lolos.
    - **Urutan di setiap panggilan [ditegaskan di revisi 8]:** guard dijalankan di §7.2 langkah 1, di dalam transaksi `push_changes` yang sama:
 
@@ -1159,14 +1252,22 @@ Setiap respons per mutasi terdiri atas dua bagian:
 
 ### 7.3 `pull_changes(p_family_id, p_since_seq, p_limit <= 500)`
 
+- Cek argumen: `p_since_seq` tidak null dan ≥ 0, `1 ≤ p_limit ≤ 500`; selain itu `invalid_argument` **[revisi 9, AMD-7]**.
 - Cek `is_member`. Keluarga `archived` tetap boleh di-pull.
-- Ambil baris dengan `seq > p_since_seq` dari `records`, `media_objects`, `family_settings`, `family_members`, `devices`, dan `owner_transfers`. Gabungkan, urutkan menurut `seq`, ambil `p_limit`. Kembalikan `next_seq` dan `has_more`.
+- **Protokol pembacaan [revisi 9, AMD-7]:**
+  1. **High-water mark dibaca lebih dulu:** `hw := families.last_seq` untuk keluarga itu.
+  2. **Cursor di depan:** bila `p_since_seq > hw` → error `cursor_ahead`, tanpa data. Klien mereset cursor keluarga itu ke 0 dan melakukan pull penuh; outbox tidak tersentuh. Tanpa aturan ini, cursor dari keluarga lain atau dari restore IndexedDB menghasilkan halaman kosong selamanya.
+  3. **Satu statement:** baris dengan `p_since_seq < seq <= hw` dari `records`, `media_objects`, `family_settings`, `family_members`, `devices`, dan `owner_transfers` dibaca dalam **satu** statement `UNION ALL`, diurutkan menurut `seq`, dengan `limit p_limit + 1`. Satu statement berarti satu snapshot; batas `seq <= hw` memastikan cursor tidak pernah melompati seq yang belum terlihat (I1, §7.1).
+  4. **Batas halaman:** bila jumlah baris ≤ `p_limit`, semua dikirim, `next_seq = hw`, `has_more = false`. Bila lebih, `s` = seq baris ke-`p_limit`; semua baris dengan seq ≤ `s` dikirim (termasuk seluruh baris ber-seq `s`, sehingga satu seq tidak pernah terpotong walau I2 dilanggar di tabel M1), `next_seq = s`, `has_more = true`.
+  5. **Lubang seq:** bila rentang `(p_since_seq, hw]` hanya berisi lubang, halaman kosong dengan `next_seq = hw` dan `has_more = false`. Setiap panggilan dengan `p_since_seq < hw` maju: minimal satu baris, atau cursor melompat ke `hw`. Halaman kosong dengan `has_more = true` tidak mungkin.
+- Kode hasil pull: `invalid_argument`, `not_member`, `cursor_ahead`, dan `client_outdated` (K13).
+- Klien menerapkan baris per `version`: baris dengan `version` ≤ versi server yang sudah dikenal lokal diabaikan, lalu `next_seq` disimpan setelah halaman diterapkan atomik.
 - **Header respons minimum [Q4-B, final].** Header hanya berisi metadata sinkronisasi:
 
   | Field | Alasan diperlukan |
   |---|---|
   | `family_id` | Konfirmasi keluarga yang ditarik |
-  | `since_seq`, `next_seq`, `has_more`, `last_seq` | Cursor dan paging |
+  | `since_seq`, `next_seq`, `has_more`, `last_seq` | Cursor dan paging. `last_seq` = `hw` (revisi 9) |
   | `protocol_version` (versi server) dan `min_protocol_version` | Klien versi lama tahu harus memperbarui aplikasi (K13) |
   | `family_status` (`active`/`archived`) | Klien berhenti mengirim push ke keluarga yang diarsipkan |
   | `replaced_by` (UUID saja, bila ada) | Prosedur penggantian keluarga (RF-A §5) |
@@ -1188,8 +1289,10 @@ Setiap respons per mutasi terdiri atas dua bagian:
    - `before` (dasar, dari outbox), `after` (lokal), dan `server`;
    - field berbeda yang diubah masing-masing pihak digabung otomatis, lalu dikirim ulang sebagai mutasi baru dengan `base_version` = versi server;
    - `mediaIds` digabung sebagai himpunan;
-   - field yang sama diubah kedua pihak masuk ke `syncConflicts`.
+   - field yang sama diubah kedua pihak masuk ke `syncConflicts`;
+   - **[revisi 9, AMD-13]** bila hasil gabungan sama dengan `server.data` (termasuk kasus isi identik), klien **tidak** mengirim mutasi baru: ia mengadopsi `server.version` dan menandai entri outbox selesai.
 4. Waktu `updatedAt` di dalam `data` tidak pernah menentukan pemenang.
+5. **Tindakan klien untuk kode lain [revisi 9, AMD-4]:** `deleted` → tawarkan `restore` (`base_version = server.version`) atau terima penghapusan; `not_deleted` → gabung seperti `version_mismatch`; `not_found` pada upsert → kirim ulang sebagai record baru (`base_version = 0`, mutasi baru); `not_found` pada restore → kirim sebagai upsert `base_version = 0`; `noop_already_deleted` → selesai; `record_constraint` dan kode validator → tampilkan, isi tetap di outbox sebagai "ditolak". Tidak ada tindakan untuk `noop_identical`, karena kode itu tidak ada lagi.
 
 ### 8.2 Tombstone [DISETUJUI RF-B]
 
@@ -1224,11 +1327,21 @@ Setiap respons per mutasi terdiri atas dua bagian:
 
 ```text
 RPC (security definer)
-  └─ internal.write_audit(family_id, actor_kind, op, entity, record_id, version, before, after, note)
-       ├─ actor = auth.uid() untuk 'user'; null untuk 'admin'/'system'
-       ├─ device_id, mutation_id dari konteks RPC
+  └─ internal.write_audit(p_family_id, p_actor_kind, p_op, p_entity, p_record_id, p_version,
+                           p_before, p_after, p_note, p_device_id, p_mutation_id)   -- revisi 9, AMD-3
+       ├─ actor = auth.uid() untuk 'user' (tidak bisa diberikan pemanggil); null untuk 'admin'/'system'
+       ├─ device_id, mutation_id = parameter eksplisit
        └─ INSERT public.audit_log        ← satu-satunya jalur tulis
 ```
+
+**Aturan parameter `write_audit` [revisi 9, AMD-3]:**
+- `returns bigint` (`audit_log.id`), `LANGUAGE plpgsql`, bukan `SECURITY DEFINER` (dipanggil RPC definer milik `postgres`), `search_path = ''`, tanpa grant.
+- Kesebelas parameter tanpa default, sehingga setiap pemanggil menulis konteks mutasi secara eksplisit. Tidak ada setting sesi untuk `device_id`/`mutation_id`, jadi atribusi dalam satu batch tidak bisa basi.
+- `p_actor_kind = 'user'` tanpa `auth.uid()` → error (`insufficient_privilege`).
+- Op record (`create`, `update`, `delete`, `restore`) wajib `p_device_id`, `p_mutation_id`, dan `p_version` non-null; selain itu error (`invalid_parameter_value`).
+- Op administratif boleh `NULL` untuk `p_device_id`/`p_mutation_id` bila memang tanpa konteks mutasi.
+- Error ini adalah bug pemanggil: di `push_changes` tidak ditangkap handler dan membatalkan batch.
+- **Keterlacakan seq:** `audit_log` tidak punya kolom `seq`. Audit op record dihubungkan ke seq lewat `applied_mutations (family_id, mutation_id)`. Audit administratif **tidak** terlacak ke seq (tanpa `mutation_id`, dan tabel M1 hanya menyimpan seq terakhir baris); penelusurannya memakai `family_id`, `entity`, `record_id`, dan `at`. Keterbatasan ini diterima.
 
 | Langkah | Isi |
 |---|---|
@@ -1254,7 +1367,7 @@ RPC (security definer)
 | R7 | Perangkat pensiun atau anggota dikeluarkan masih memegang JWT | Sedang | Pemeriksaan keanggotaan dilakukan per panggilan (bukan dari claim JWT), dan perangkat diperiksa di `push_changes`. Signed URL tetap berlaku ≤ 300 s |
 | R8 | `service_role` di Edge Function bocor, atau Edge Function dipakai untuk bertindak atas nama pengguna lain | Tinggi | Tidak ada grant tabel atau RPC `public`/`internal` untuk `service_role` (G1–G3). Edge Function meneruskan JWT **pemanggilnya sendiri** ke RPC, dan memakai `service_role` hanya untuk Storage `remove()` (§3.5, K20 revisi 1). Yang bisa dilakukan dengan kunci bocor hanya menghapus atau membaca objek Storage; data jurnal dan tabel tidak terjangkau |
 | R9 | Watermark D8 naik untuk mutasi yang sebenarnya gagal | Tinggi (kehilangan data) | Hanya hasil terminal yang menaikkan watermark. Error tak terduga membatalkan seluruh transaksi utama, termasuk hasil dan kenaikan watermark mutasi sebelumnya dalam batch (§7.2 langkah 4, revisi 5). Tes khusus dengan timeout yang disuntikkan |
-| R10 | Seq ter-commit tidak berurutan sehingga pull melewatkan baris | Tinggi | `lock_family` wajib di semua penulis seq, dengan tes konkuren dan pemindaian definisi (§7.1) |
+| R10 | Seq ter-commit tidak berurutan sehingga pull melewatkan baris | Tinggi | `lock_family` wajib di semua penulis seq, dengan tes konkuren dan pemindaian definisi (§7.1). **Revisi 9:** pull memakai high-water mark dan satu statement, batas halaman tidak memotong seq, lubang seq dilompati ke `hw`, dan seq `records` unik (I1–I5, §7.3) |
 | R11 | Validator server berbeda dengan `validation.ts` | Sedang | Fixture bersama. Mutasi yang ditolak tampil sebagai `rejected`, tidak hilang |
 | R12 | Data kesehatan ada di snapshot audit selama 12 bulan, dan dapat dibaca admin project (tanpa E2EE) | Diterima | Keputusan RF-B dan fase 1 tanpa E2EE. Teks privasi |
 | R13 | Owner hilang | Sedang | `admin_recover_owner` di `internal`, lewat SQL Editor (RF-C), di migration pemeliharaan |
@@ -1276,21 +1389,21 @@ RPC (security definer)
 
 ## 11. Urutan migration yang disarankan
 
-Setiap migration mengikuti `supabase/README.md`: satu tujuan per file, file verifikasi SELECT-only, hash disetujui owner, uji kanari, dan tes katalog (G4/G5). Nama di bawah ini sementara; versi akhirnya diberikan oleh server.
+Setiap migration mengikuti `supabase/README.md`: satu tujuan per file, file verifikasi SELECT-only, hash disetujui owner, uji kanari, dan tes katalog (G4/G5). Nama di bawah ini sementara; versi akhirnya diberikan oleh server. M1 dan M2 sudah diterapkan dengan nama final `family_core` dan `family_invitations` (header).
 
 | # | Nama | Isi | Prasyarat |
 |---|---|---|---|
 | **M1** | `family_core` | `families`, `family_members` (+ `one_active_owner`, constraint trigger satu owner, `family_archived` + `one_active_family_per_user` + constraint trigger konsistensi), `devices`, `family_settings`, `owner_transfers`. Ditambah `public.is_member`/`is_owner`, `internal.lock_family`, `internal.next_seq`, RLS SELECT, dan G1–G3 | A3 ✔ |
-| **M2** | `invitations` | `internal.family_invitations` (`invited_email` NOT NULL, CHECK normalisasi, kolom cooldown per undangan, index undangan aktif per email), `internal.invitation_attempts`, dan `internal.invitation_user_state` (§4.3–§4.3.3), beserta index dan RLS | M1, K1, K2, K4, K15, Q4-A |
-| **M3** | `sync_storage` | `records` (CHECK tombstone, `one_active_sleep`), `internal.applied_mutations` (PK `(family_id, mutation_id)` + UNIQUE `(family_id, device_id, client_seq)`, kolom `payload_hash`/`payload_hash_version`/`entity`/`record_id`/`result_code`/`result_field`, CHECK `applied_mutations_result_shape`, trigger tolak UPDATE, fungsi `internal.mutation_hash_v1`, dan fungsi `internal.hash_v1_verified_server_versions()` = `{170012}`). Vektor emas **dihasilkan setelah** M3 diterapkan, dari fungsi yang sudah ada di staging 17.12, **divalidasi terhadap oracle kontrak independen** (`sha256(convert_to(i::jsonb::text,'UTF8'))`), lalu disimpan dengan `vector_id` dan digest himpunan di file verifikasi dan masuk Git. Bila validasi oracle gagal, file tidak dibuat (§7.2.3 aturan 8 tahap 2–4), `public.audit_log`, trigger append-only, dan `internal.write_audit` | M1, K5, K6, K10 |
+| **M2** | `family_invitations` | `internal.family_invitations` (`invited_email` NOT NULL, CHECK normalisasi, kolom cooldown per undangan, index undangan aktif per email), `internal.invitation_attempts`, dan `internal.invitation_user_state` (§4.3–§4.3.3), beserta index dan RLS | M1, K1, K2, K4, K15, Q4-A |
+| **M3** | `sync_storage` | (1) `records`: CHECK tombstone, CHECK identitas null-safe dan ukuran `octet_length(data::text) <= 65536`, `one_active_sleep`, UNIQUE `records_family_seq_key (family_id, seq)`, nama constraint kontrak (§4.7). (2) `internal.applied_mutations`: PK `(family_id, mutation_id)`, FK `family_id`, UNIQUE `(family_id, device_id, client_seq)`, kolom `payload_hash`/`payload_hash_version`/`entity`/`record_id`/`result_code`/`result_field`, CHECK `applied_mutations_result_shape` null-safe tanpa `noop_identical`, trigger tolak UPDATE (§4.9). (3) `public.audit_log` dengan CHECK `(op, entity)`, tiga index (purge: `before is not null or after is not null`), trigger append-only dengan syarat purge §4.8 dan trigger `TRUNCATE`. (4) `internal.write_audit` dengan `p_device_id`/`p_mutation_id` (§9). (5) `internal.mutation_hash_v1` (`STABLE`) dan `internal.hash_v1_verified_server_versions()` (`integer[]`) = `{170012}`. Vektor emas **dihasilkan setelah** M3 diterapkan, dari fungsi yang sudah ada di staging 17.12, **divalidasi terhadap oracle kontrak independen** (`sha256(convert_to(i::jsonb::text,'UTF8'))`), lalu disimpan dengan `vector_id` dan digest himpunan di file verifikasi dan masuk Git. Bila validasi oracle gagal, file tidak dibuat (§7.2.3 aturan 8 tahap 2–4). Spesifikasi turunan: `docs/cloud-sync/M3-SYNC-STORAGE-DESIGN.md` revisi 3 | M1, K5, K6, K10 |
 | **M4** | `media_metadata` | Tabel `media_objects` saja | M1, K8 |
-| **M5** | `record_validation` | `internal.validate_record` dan fixture SQL | M3, fixture dari `validation.ts` |
+| **M5** | `record_validation` | `internal.validate_record` dan fixture SQL, termasuk paritas dengan setiap CHECK `records_*` (§7.2 langkah 3.4, revisi 9) | M3, fixture dari `validation.ts` |
 | **M6** | `family_rpc` | `create_family`, RPC undangan, `remove_member`, `leave_family`, RPC perangkat, `update_family_settings` | M1–M3, K3 |
 | **M7** | `owner_transfer_rpc` | Empat RPC pengalihan dan ekspirasi lazy | M6 |
 | **M8** | `sync_rpc` | `push_changes` (dengan guard kompatibilitas hash dan kanari, §7.2.3 aturan 7), `pull_changes`, `get_deleted_snapshot`, `list_audit`. Blok `DO` memuat **seluruh** tripel vektor dari file Git, memeriksa jumlah, `vector_id`, digest himpunan, dan kecocokan kanari, lalu menjalankan semua vektor; migration dibatalkan bila ada yang berbeda. `GRANT EXECUTE push_changes TO authenticated` adalah pernyataan terakhir (§7.2.3 aturan 8 tahap 5) | M3–M6, K13, file vektor emas di Git |
 | M9 | `media_rpc_storage` | Bucket privat, policy `storage.objects`, RPC media | M4, uji B5 (Storage) |
 | M10 | `cleanup` | `cleanup_batches`/`items`, lease D7-A2, RPC persetujuan | M9, Edge Function |
-| M11 | `maintenance` | `pg_cron`, `internal.maintenance_runs`, purge, `expire_pending_requests`, `admin_recover_owner` | Uji A.1 / B1 |
+| M11 | `maintenance` | `pg_cron`, `internal.maintenance_runs`, purge (predikat §4.8, revisi 9), `expire_pending_requests`, `admin_recover_owner` | Uji A.1 / B1 |
 
 **A4.2 (disetujui, K18):** M1–M4. Masing-masing di-apply terpisah dan diverifikasi sebelum migration berikutnya. Setelah M3 lulus verifikasi dan sebelum M4, vektor emas dihasilkan, divalidasi terhadap oracle kontrak, disimpan di Git, dan diverifikasi ulang (§7.2.3 aturan 8 tahap 2–4). Langkah ini SELECT-only dan tidak mengubah skema. RPC (M5–M8) masuk A4.3 setelah skemanya stabil.
 
@@ -1350,7 +1463,7 @@ Setiap migration mengikuti `supabase/README.md`: satu tujuan per file, file veri
 | **K16** | Pensiun perangkat oleh owner | Owner boleh mempensiunkan perangkat anggota lain / hanya perangkat sendiri | **Owner boleh** (RF-A §6 menyebut "Owner bisa mempensiunkan perangkat lama secara manual") |
 | **K17** | `family_settings` dibuat di M1 dengan default D1/D2 (50 MB, 1 GB, 5 bulan, 80%) | Ya / ditunda | **Ya** |
 | **K18** | Cakupan A4.2 | M1–M3 (+ M4) | **M1–M3 + M4**, masing-masing di-apply dan diverifikasi terpisah |
-| **K19** | FK `user_id`/`created_by` ke `auth.users` | FK `ON DELETE RESTRICT` / tanpa FK | **FK RESTRICT** (R14). `audit_log.actor` tanpa FK |
+| **K19** | FK `user_id`/`created_by` ke `auth.users` | FK `ON DELETE RESTRICT` / tanpa FK | **FK RESTRICT** (R14). `audit_log.actor` tanpa FK. **Klarifikasi revisi 9 (AMD-2):** FK identitas pengguna hanya dipasang pada kolom yang ditandai FK di data dictionary (misalnya `families.created_by`, `family_members.user_id`, `devices.user_id`). Kolom identitas record dan audit (`records.created_by`/`updated_by`/`deleted_by`, `audit_log.actor`) **tanpa FK**, karena tombstone disimpan selamanya dan FK RESTRICT akan mencegah akun mantan anggota dihapus |
 | **K20** | Konteks JWT dan peran Edge Function | — | **Dikoreksi pada revisi 1 (§3.5):** setiap operasi memakai JWT pengguna yang sedang login; Edge Function hanya meneruskan JWT pemanggil; `service_role` hanya untuk `remove()` Storage. Rumusan awal "JWT owner" dicabut |
 
 ---
@@ -1365,7 +1478,7 @@ Setiap migration mengikuti `supabase/README.md`: satu tujuan per file, file veri
 
 ---
 
-## 14. Status keputusan (final, revisi 8)
+## 14. Status keputusan (final, revisi 9)
 
 ### 14.1 Keputusan pemilik proyek (6 Desember 2026)
 
@@ -1387,7 +1500,7 @@ Setiap migration mengikuti `supabase/README.md`: satu tujuan per file, file veri
 | **Q3** | Registrasi ulang perangkat | **Disetujui.** Perangkat pensiun tidak diaktifkan kembali; registrasi ulang selalu memakai `device_id` baru. Idempotensi lewat `mutation_id`/`applied_mutations`, tidak bergantung pada perangkat | §4.5.1, §4.9, §7.2 langkah 3.2–3.3, §7.2.1 |
 | **Q4-A** | Undangan dicabut otomatis setelah 5 kali mismatch | **Ditolak.** Diganti rate limit, cooldown, dan audit percobaan. Pencabutan hanya oleh owner atau karena masa berlaku habis | §4.3.1–§4.3.2, §6 aturan 3, op `invite_accept_failed` |
 | **Q4-B** | Header `pull_changes` | **Disetujui dengan batasan.** Hanya metadata sinkronisasi minimum. Tanpa email, daftar anggota, nama keluarga, peran, atau `owner_epoch` | §7.3 |
-| Q4 (lainnya) | `delete` pada tombstone dibalas `applied`; `owner_transfers.seq`; `removed_by`/`updated_at` di `family_members`; snapshot audit keanggotaan tanpa `code_hash`/email | **Disetujui** sebagai bagian Q4 | §7.2, §4.4, §4.2, §9 |
+| Q4 (lainnya) | `delete` pada tombstone dibalas `applied`; `owner_transfers.seq`; `removed_by`/`updated_at` di `family_members`; snapshot audit keanggotaan tanpa `code_hash`/email | **Disetujui** sebagai bagian Q4. Revisi 9 (AMD-4): delete pada record yang tidak ada juga `applied` `noop_already_deleted` dengan `version = 0` | §7.2, §4.4, §4.2, §9 |
 
 **Keputusan yang masih terbuka: tidak ada.** Ditunda dengan sengaja dan tidak menghambat A4.2: K7 (pemadatan `applied_mutations`) dan K14 (Realtime). Pengujian di Lampiran A P0V tetap berstatus NEEDS TESTING.
 
@@ -1502,7 +1615,41 @@ Tidak ada keputusan yang disetujui yang diubah. K20 dikoreksi sesuai arahan pemi
 34. **§7.2.3 aturan 7–8, §11 M8 (himpunan vektor):** setiap vektor punya `vector_id`. Digest himpunan dihitung dari teks literal, tidak bergantung pada versi PostgreSQL. Blok `DO` M8 memuat **seluruh** tripel dan memeriksa jumlah, keunikan `vector_id`, digest himpunan, kanari, dan semua hash. Teks blok vektor juga dibandingkan dengan file Git saat review. `GRANT EXECUTE push_changes TO authenticated` tetap pernyataan terakhir M8. Tindak lanjut review: format byte digest dikunci (UTF-8, satu objek JSON literal per baris, TAB antar-field, LF tanpa LF akhir, hex lowercase 64 karakter, urutan `vector_id` byte ASCII), dengan satu ekspresi kanonik untuk semua tahap. Penyelesaian final: validasi tripel V1–V10 (NULL, pola dan keunikan `vector_id`, JSON valid, objek tepat lima key tanpa key ganda, tipe field sesuai kontrak, format byte, hex lowercase, jumlah `N`, fail closed) didefinisikan sekali dan diterapkan sama di tahap 3, file emas, tahap 4, dan M8. Kasus `\u0000` di aturan 6 diperjelas sebagai uji penolakan, bukan vektor emas.
 35. §10 (R26: frasa urutan, sumber vektor, residual 3 dan 5 baru), §11 (M3, M8, catatan A4.2), §15 (butir 25, 30, dan 31 diperbarui; butir 32–33 baru), dan header disesuaikan.
 
-## 15. Audit akhir konsistensi desain (revisi 8)
+### 14.10 Ringkasan perubahan revisi 9 (amendemen dari review M3; tanpa mengubah K1–K20 dan Q1–Q4 selain yang tercantum)
+
+Sumber: `docs/cloud-sync/M3-SYNC-STORAGE-DESIGN.md` revisi 3 (SHA-256 `9b83b6daebca8d109a1e14cf8bdb35d4382869e92391174285f5ae426776e467`), §14.1. Keputusan owner di dokumen itu diberi nama M3-Q1–M3-Q16 di sini agar tidak tertukar dengan Q1–Q4 dokumen ini.
+
+| # | Amendemen | Keputusan sumber | Bagian yang diubah |
+|---|---|---|---|
+| 36 | AMD-1: FK `applied_mutations.family_id`; `device_id` tanpa FK | M3-Q1 | §2 diagram, §4.9 |
+| 37 | AMD-2: FK identitas pengguna hanya pada kolom yang ditandai dictionary | M3-Q2 | §4.7, §12.2 K19 |
+| 38 | AMD-3: `write_audit` dengan `p_device_id`/`p_mutation_id` dan aturan wajib | M3-Q4 | §9, §7.2 langkah 3.4, §11 M3 |
+| 39 | AMD-4: record tidak ada, `not_found`, `version = 0`, bentuk `server` dengan `exists` | M3-Q6 | §4.9, §7.2 tabel keputusan, §7.2.2, §8.1 |
+| 40 | AMD-5: validasi bentuk + entity/id → `invalid_batch`, `unknown_device`, handler `check_violation` daftar tertutup → `record_constraint` | M3-Q8 | §4.7, §4.9, §7.2 langkah 1 dan 3.4, §11 M5 |
+| 41 | AMD-6: UNIQUE `records_family_seq_key`; invarian I1–I5 | M3-Q9 | §4.7, §7.1, §7.2 langkah 3.5 |
+| 42 | AMD-7: pull dengan high-water mark, satu statement, `cursor_ahead`, lubang seq, batas halaman, `invalid_argument` | M3-Q10, M3-Q11 | §7.1, §7.3, §10 R10 |
+| 43 | AMD-8: `octet_length(data::text) <= 65536`; CHECK identitas null-safe | M3-Q12 | §4.7 |
+| 44 | AMD-9: CHECK pasangan `(op, entity)` | M3-Q13 | §4.8 |
+| 45 | AMD-10: index purge `before is not null or after is not null`; predikat kueri purge | M3-Q14 | §4.8, §11 M11 |
+| 46 | AMD-11: penghapusan permanen keluarga di luar Phase 1 | M3-Q15 | §4.9, §7.2.2 |
+| 47 | AMD-12: `mutation_hash_v1` `STABLE`; `integer[]`; syarat trigger purge 1–8 | M3-Q16 | §4.8, §7.2.3 |
+| 48 | AMD-13: `noop_identical` dihapus; kesamaan isi tidak pernah dievaluasi; **menyimpang dari RF-B §5** | M3-Q7 | §4.9, §7.2 tabel keputusan, §7.2.1, §7.2.2, §8.1 |
+
+49. §10 R10, §11 (M3, M5, M11), §14.2 (catatan), §15 (butir 21 diperbarui, butir 34–41 baru), dan header disesuaikan.
+
+Yang **berubah** dari keputusan sebelumnya hanya: RF-B §5 (AMD-13, dibatalkan), K19 (AMD-2, diperjelas cakupannya), dan Q4 (lainnya) "`delete` pada tombstone dibalas `applied`" yang **diperluas** ke delete pada record yang tidak ada (AMD-4). K1–K18, K20, Q1–Q3, Q4-A, dan Q4-B tidak berubah.
+
+### 14.11 Finalisasi revisi 9 (keputusan owner setelah pemeriksaan silang; tanpa mengubah AMD-1–AMD-13, K1–K20, dan Q1–Q4)
+
+Sumber: keputusan owner atas `docs/cloud-sync/PHASE-1-REVISION-9-CROSSCHECK.md` (temuan T-1, T-2, T-3).
+
+50. **T-2, §4.8:** pemetaan `owner_recovery` → entity `owner_transfer` **disetujui owner**. Isi CHECK `audit_log_op_entity_valid` tidak berubah; statusnya berubah dari interpretasi M3 menjadi keputusan. M3 revisi 3 §13 butir 1 masih menyebutnya interpretasi. M3 tidak diubah, dan A4.1 ini yang berlaku.
+51. **T-1, header:** basis repository dan daftar migration diperbarui. Daftar diambil dari `supabase/migrations/` dan dicocokkan dengan `list_migrations` staging (hanya-baca): `20261206091344_security_baseline`, `20261206122403_family_core`, `20261206131020_family_invitations`, sama jumlah, nama, dan urutannya.
+52. **§11 M2:** nama sementara `invitations` diganti nama final `family_invitations`, sesuai migration yang diterapkan.
+53. **T-3, §0 dan §4.8:** P0V revisi 3 menandai sketsa purge Lampiran C.3 usang, merujukkan ringkasan trigger C.4 lapisan 3 ke syarat 1–8 §4.8, dan mencantumkan filter wajib `(before is not null or after is not null) and snapshot_purged_at is null and at < now() - interval '12 months'`. Keputusan dan batasan Phase 0 lainnya tidak berubah.
+54. A4.1 revisi 9 tetap spesifikasi database utama. M3 revisi 3 (SHA-256 `9b83b6daebca8d109a1e14cf8bdb35d4382869e92391174285f5ae426776e467`) tetap desain turunannya dan tidak diubah.
+
+## 15. Audit akhir konsistensi desain (revisi 9)
 
 | # | Pemeriksaan | Mekanisme dalam desain | Bukti yang akan diuji di A4.2/A4.3 | Hasil audit desain |
 |---|---|---|---|---|
@@ -1526,12 +1673,12 @@ Tidak ada keputusan yang disetujui yang diubah. K20 dikoreksi sesuai arahan pemi
 | 18 | Percobaan konkuren tidak melewati batas | Row lock `invitation_user_state` (A, B) dan row lock undangan (C), dihitung ulang setelah lock didapat (READ COMMITTED) | 20 `accept_invitation` paralel dari satu user → tepat 10 `counted`, sisanya `rate_limited`; 10 mismatch paralel dari beberapa user ke satu undangan → cooldown mulai tepat di mismatch ke-5 | **Konsisten** (revisi 3) |
 | 19 | K2: email undangan dan email sesi konsisten | `invited_email` NOT NULL + CHECK normalisasi; `create_invitation` menormalisasi; `accept_invitation` memakai `auth.users.email` terverifikasi milik `auth.uid()`; `list_invitations` hanya untuk owner (§4.3.3) | INSERT email tidak ternormalisasi ditolak CHECK; akun dengan email belum terverifikasi → `email_unverified`; parameter email dari klien tidak ada | **Konsisten**, dengan R19 (hak `auth.users`) NEEDS VERIFICATION |
 | 20 | `client_seq` dipakai ulang tidak membuang mutasi | UNIQUE `(family_id, device_id, client_seq)`; `seq_reused` tanpa perubahan; cek `mutation_id` lebih dulu (§4.9, §7.2) | Mutasi baru dengan `client_seq` lama → `seq_reused`, tidak ada baris atau versi baru; mutasi lama yang sama → hasil pertama dengan `replayed: true`; INSERT langsung `(device_id, client_seq)` ganda ditolak | **Konsisten** (revisi 3, disesuaikan revisi 4) |
-| 21 | Pengiriman ulang mengembalikan hasil yang sama dengan pemrosesan pertama | Kolom hasil §4.9 + CHECK bentuk per status; tabel §7.2.2 | Untuk tiap status (`applied` berubah/tanpa perubahan, `conflict` ×3 kode, `rejected`, `invariant`): kirim, lalu kirim ulang → hasil inti (`status`, `version`, `seq`, `code`, `field`) identik dan `replayed: true`. Khusus `conflict`: respons pertama memuat `server.version = version`; ubah record lewat mutasi lain, lalu retry → `version`/`code` tetap, `server` berisi state baru (`server.version > version`) | **Konsisten** (revisi 4, diselaraskan revisi 5) |
+| 21 | Pengiriman ulang mengembalikan hasil yang sama dengan pemrosesan pertama | Kolom hasil §4.9 + CHECK bentuk per status; tabel §7.2.2 | Untuk tiap status (`applied` berubah/tanpa perubahan, `conflict` ×4 kode termasuk `not_found` (revisi 9), `rejected`, `invariant`): kirim, lalu kirim ulang → hasil inti (`status`, `version`, `seq`, `code`, `field`) identik dan `replayed: true`. Khusus `conflict`: respons pertama memuat `server.version = version`; ubah record lewat mutasi lain, lalu retry → `version`/`code` tetap, `server` berisi state baru (`server.version > version`) | **Konsisten** (revisi 4, diselaraskan revisi 5) |
 | 22 | `mutation_id` sama dengan isi berbeda tidak diterima sebagai duplikat | `payload_hash` kanonik berversi (§7.2.3), kasus D4 dan `stored` (§7.2.1, §7.2.2) | Ubah satu field lalu kirim dengan `mutation_id` lama → `mutation_id_reused`, record dan `applied_mutations` tidak berubah, dan `stored` sama persis dengan hasil inti retry D1 untuk status yang sama (diuji untuk `applied` dengan `seq`, `rejected` dengan `field`, dan `conflict`); `stored` tidak memuat `server` atau `data`; urutan key berbeda dengan isi sama → `replayed` | **Konsisten** (revisi 4, diperbarui revisi 5) |
 | 23 | Watermark tidak naik oleh pengiriman ulang dan mutasi baru tidak terlewati | §7.2 langkah 3.5; kasus D1–D4 tidak mengubah watermark; hanya N2 yang menaikkan | Kirim ulang mutasi lama dengan `client_seq` besar (D2), lalu mutasi baru dengan `client_seq` di antaranya → diproses `applied`, bukan `seq_reused` | **Konsisten** (revisi 4) |
 | 24 | `applied_mutations` tanpa isi jurnal dan tidak bisa diubah | Tidak ada kolom `data`/snapshot; trigger tolak UPDATE; tanpa grant | Tes katalog kolom; UPDATE sebagai `postgres` lewat jalur biasa ditolak trigger | **Konsisten** (revisi 4) |
 | 25 | Kompatibilitas hash lintas versi aplikasi dan PostgreSQL | Kontrak `_v1` = perilaku PostgreSQL 17.12; `payload_hash_version`; perbandingan memakai versi baris; tanpa backfill atau penghitungan ulang; penghentian otomatis lewat guard `sync_paused` bila kompatibilitas belum terbukti (§7.2.3 aturan 6–8) | (a) **Kompatibilitas historis:** vektor emas yang dihasilkan di 17.12 dan disimpan di file verifikasi, dijalankan dengan `_v1` di versi PostgreSQL yang diuji → semua hash **persis** sama dengan nilai tersimpan, bukan dibandingkan dengan keluaran `jsonb::text` versi itu. Di 17.12, oracle kontrak juga cocok (butir 32). (b) **Retry lintas waktu:** mutasi diterapkan, lalu dikirim ulang setelah `_v1` diganti implementasi kompatibilitas (di transaksi uji) → `replayed: true`, bukan D4. (c) **Implementasi kompatibilitas:** sebelum dipakai, serializer eksplisit lolos semua vektor emas, dan pada 17.12 menghasilkan hash yang sama dengan `jsonb::text` untuk sampel acak yang besar. (d) Isi sama dengan urutan key dan spasi berbeda (simulasi dua versi aplikasi) → hash sama, `replayed`. (e) `1` vs `1.0` → D4, terdokumentasi. (f) Tes katalog: tidak ada fungsi atau trigger yang meng-UPDATE `payload_hash`/`payload_hash_version`, dan `applied_mutations` tidak pernah dihitung ulang. (g) Simulasi versi 2 di transaksi uji yang di-rollback: baris lama versi 1 tetap dibandingkan dengan `_v1` → `replayed`; baris baru memakai versi 2. (h) **Penghentian:** guard menolak dengan `sync_paused` tanpa perubahan apa pun, dan `pull_changes` tetap berjalan (rincian di butir 30). Penghentian manual darurat lewat pencabutan `EXECUTE` juga diuji di transaksi uji | **Konsisten** (revisi 5, diperbaiki revisi 6–8) |
-| 26 | Handler subtransaksi tidak menelan error tak terduga | Handler hanya untuk SQLSTATE terdaftar, tanpa `WHEN OTHERS`; `unique_violation` dipilah dengan `GET STACKED DIAGNOSTICS ... CONSTRAINT_NAME` (§7.2 langkah 3.4) | Pemindaian definisi `push_changes`: tidak ada `WHEN OTHERS`; handler `unique_violation` membaca `CONSTRAINT_NAME`/`TABLE_NAME`/`SCHEMA_NAME` dan memakai `RAISE;` untuk selain `one_active_sleep`; error di luar daftar membatalkan panggilan. Skenario lengkap di butir 28–29 | **Konsisten** (revisi 5, diperbarui revisi 6) |
+| 26 | Handler subtransaksi tidak menelan error tak terduga | Handler hanya untuk SQLSTATE terdaftar, tanpa `WHEN OTHERS`; `unique_violation` dan (revisi 9) `check_violation` dipilah dengan `GET STACKED DIAGNOSTICS ... CONSTRAINT_NAME` (§7.2 langkah 3.4) | Pemindaian definisi `push_changes`: tidak ada `WHEN OTHERS`; handler `unique_violation` membaca `CONSTRAINT_NAME`/`TABLE_NAME`/`SCHEMA_NAME` dan memakai `RAISE;` untuk selain `one_active_sleep`; error di luar daftar membatalkan panggilan. Skenario lengkap di butir 28–29 | **Konsisten** (revisi 5, diperbarui revisi 6) |
 | 27 | Rollback seluruh batch pada error tak terduga | Satu transaksi utama; savepoint per mutasi; error tak terduga membatalkan semuanya (§7.2 langkah 4) | Batch 5 mutasi dari satu perangkat (`client_seq` 1–5); mutasi 1–3 akan `applied`. Dalam transaksi uji, trigger sementara di `records` memicu error tak terduga (SQLSTATE di luar daftar handler) pada `record_id` mutasi 4. **Hasil yang diharapkan:** panggilan gagal tanpa hasil per mutasi; `records`, `audit_log`, `applied_mutations`, `families.last_seq`, dan `devices.applied_client_seq` sama dengan sebelum panggilan. Trigger dilepas, lalu batch yang **sama** dikirim ulang: kelima mutasi diproses sebagai N2 (`replayed: false`), seq berurutan tanpa celah, watermark = 5. Kirim ulang sekali lagi: kelimanya `replayed: true` dengan hasil inti yang sama. Variasi: `statement_timeout` di tengah batch memberi hasil yang sama | **Konsisten** (revisi 5) |
 | 28 | Pelanggaran `one_active_sleep` menjadi `invariant` | Handler memeriksa `CONSTRAINT_NAME = 'one_active_sleep'` pada `public.records` (§7.2 langkah 3.4) | Sudah ada sesi tidur aktif. Batch 3 mutasi: (1) upsert catatan lain → `applied`; (2) upsert sesi tidur aktif kedua → `invariant {code: 'sleep_active_exists'}`; (3) upsert catatan lain → `applied`. **Hasil yang diharapkan:** panggilan berhasil; mutasi 2 tidak mengubah `records`, punya baris `applied_mutations` status 4 dengan `result_code = 'sleep_active_exists'`, tanpa audit; mutasi 1 dan 3 tersimpan; watermark = `client_seq` mutasi 3. Kirim ulang → ketiganya `replayed: true` dengan hasil inti yang sama | **Konsisten** (revisi 6) |
 | 29 | Pelanggaran UNIQUE lain **tidak** menjadi `invariant` dan membatalkan seluruh batch | `RAISE;` untuk `unique_violation` selain `one_active_sleep` → error tak terduga → rollback transaksi utama (§7.2 langkah 3.4 dan 4) | Dalam transaksi uji sebagai `postgres`: sisipkan baris rekayasa ke `applied_mutations` dengan `(family_id, device_id, client_seq = 4)` milik perangkat uji tetapi `mutation_id` lain, tanpa menaikkan watermark (melanggar invarian §4.9 dengan sengaja). Kirim batch 5 mutasi (`client_seq` 1–5) yang akan `applied`. Mutasi 4 melanggar `applied_mutations_device_seq`. **Hasil yang diharapkan:** panggilan gagal dengan SQLSTATE `23505` asli, bukan `invariant`; tidak ada hasil per mutasi; `records`, `audit_log`, `applied_mutations` (selain baris rekayasa), `families.last_seq`, dan `devices.applied_client_seq` sama dengan sebelum panggilan, sehingga mutasi 1–3 juga tidak tersisa. Variasi: pelanggaran PK `records` lewat trigger uji → hasil sama. Hapus baris rekayasa, kirim ulang batch yang sama → kelimanya N2 (`replayed: false`), watermark = 5 | **Konsisten** (revisi 6) |
@@ -1539,6 +1686,14 @@ Tidak ada keputusan yang disetujui yang diubah. K20 dikoreksi sesuai arahan pemi
 | 31 | Urutan vektor emas dan gerbang M8 | §7.2.3 aturan 8; §11 M3/M8 | (a) File vektor emas ada di Git **sebelum** M4 diterapkan (riwayat commit), dengan SHA-256 file dan digest himpunan tercatat. (b) Setiap kanari di `push_changes` cocok persis (`vector_id`, masukan, hash) dengan satu tripel di file emas. (c) M8 berisi blok `DO` yang memeriksa himpunan dan menjalankan semua vektor, dengan `GRANT EXECUTE push_changes TO authenticated` sebagai pernyataan terakhir. Uji di transaksi uji: ubah satu vektor → M8 gagal dan `push_changes` tidak ter-`GRANT`. (d) A4.3 dan tes upgrade memakai file yang sama: hash file tidak berubah sejak tahap 3. Pencocokan seluruh himpunan diuji di butir 33 | **Konsisten** (revisi 7, diperluas revisi 8) |
 | 32 | Vektor emas lolos validasi independen sebelum disimpan | §7.2.3 aturan 8 (oracle, tahap 2–4) | (a) **Kegagalan oracle menghentikan proses:** di transaksi uji, `_v1` diganti sementara dengan versi cacat (misalnya `base_version` diserialisasi sebagai string). Query pembuatan tahap 2 → `bool_and` = false, prosedur berhenti, dan tidak ada file emas yang dihasilkan. Prosedur tertulis tidak punya jalur "buang vektor yang gagal lalu lanjut". (b) **Tidak ada file emas disetujui saat validasi gagal:** checklist persetujuan tahap 3 mensyaratkan bukti keluaran tahap 2 dengan `bool_and = true` dan jumlah vektor = jumlah masukan. Tanpa bukti itu, file tidak boleh di-commit. (c) **Semua vektor tersimpan lolos kedua pemeriksaan:** menjalankan file emas di staging 17.12 → untuk **setiap** `vector_id`, `_v1 = hash` **dan** `oracle = hash`. Satu kegagalan saja membuat verifikasi gagal | **Konsisten** (revisi 8) |
 | 33 | Himpunan vektor M8 identik dengan file Git | §7.2.3 aturan 8 tahap 5; §11 M8 | Pemeriksaan dilakukan dua kali: blok `DO` M8 menghitung digest himpunan dan membandingkannya dengan digest di file Git, dan review membandingkan teks blok vektor M8 dengan file Git. Masing-masing kasus berikut harus menggagalkan M8 (diuji di transaksi uji pada salinan M8 yang diubah): (a) satu **masukan** berbeda (satu karakter); (b) satu **hash yang diharapkan** berbeda; (c) satu vektor **hilang**; (d) satu vektor **tambahan**; (e) dua `vector_id` **tertukar**, atau ada `vector_id` ganda, sehingga pasangan tidak lagi bisa dicocokkan satu per satu; (f) konstanta digest di M8 berbeda dari digest yang dihitung ulang oleh file Git. (g) **Validasi tripel V1–V10**, dijalankan di keempat titik (tahap 3, file emas, tahap 4, blok `DO` M8). Setiap kasus berikut harus **gagal**, tanpa digest yang cocok dan tanpa baris yang dilewati: (g1) salah satu field NULL; (g2) `input_literal` bukan JSON valid; (g3) JSON valid tetapi bukan objek (array, string, angka); (g4) objek dengan empat key, enam key, key ganda, atau nama key salah; (g5) tipe tidak sesuai kontrak: `entity`/`id`/`op` bukan string, `base_version` pecahan, eksponen, string, atau di luar `bigint`, `data` berupa array atau skalar; (g6) `vector_id` non-ASCII, kosong, lebih dari 32 karakter, atau memuat karakter di luar pola; (g7) jumlah vektor kurang atau lebih dari `N`; (g8) LF, CR, atau TAB mentah di `input_literal`, spasi atau BOM di awal, hash uppercase atau panjangnya bukan 64; (g9) digest dihitung dengan urutan bukan `COLLATE "C"` sehingga tidak cocok dengan header; (g10) literal dengan `\u0000` gagal di V4. Untuk himpunan yang **valid**, keempat titik menghasilkan putusan lolos dan digest yang **identik** | **Konsisten** (revisi 8) |
+| 34 | Tidak ada pembandingan isi dan tidak ada `noop_identical` (AMD-13) | §4.9 CHECK; §7.2 tabel keputusan baris 3–4; §7.2.1; §7.2.2; §8.1 | Upsert identik `base_version = version` → `applied`, v+1, audit `update`; upsert identik `base_version ≠ version` → `version_mismatch`; INSERT langsung baris status 1 dengan `result_code = 'noop_identical'` ditolak CHECK; pemindaian definisi `push_changes` tidak membandingkan `data` mutasi dengan `records.data` | **Konsisten** (revisi 9) |
+| 35 | Record yang tidak ada (AMD-4) | §7.2 baris 2, 6, 10; §7.2.2 | upsert `base_version > 0` dan restore pada record yang tidak ada → `conflict not_found`, `version 0`, `server.exists = false`; delete → `noop_already_deleted`, `version 0`; retry identik | **Konsisten** (revisi 9) |
+| 36 | Pelanggaran CHECK `records_*` tidak memacetkan batch (AMD-5) | §7.2 langkah 1 dan 3.4 | Dengan validator dinonaktifkan di transaksi uji: mutasi yang melanggar `records_data_identity` → `rejected record_constraint` (field = nama constraint), mutasi lain dalam batch tetap diproses; CHECK `applied_mutations` dilanggar → error tak terduga; entity/id tidak sah → `invalid_batch`; tipe `base_version` salah → `invalid_batch` | **Konsisten** (revisi 9) |
+| 37 | CHECK null-safe (AMD-8, AMD-4) | §4.7, §4.9 | `data` tanpa `id`, `id` JSON null, `id` angka, `data` array/skalar → ditolak `records_data_identity`; kombinasi NULL di `applied_mutations_result_shape` (status 2 kode null, status 1 `version` null) → ditolak | **Konsisten** (revisi 9) |
+| 38 | Seq unik dan pull konsisten (AMD-6, AMD-7) | §4.7, §7.1, §7.3 | Seq ganda di `records` ditolak; dua sesi: push COMMIT di antara pembacaan `hw` dan statement pull → tidak ada seq terlewat; rentang hanya lubang → `next_seq = hw`, `has_more = false`; `since > last_seq` → `cursor_ahead`; push tidak mengubah `devices.seq` | **Konsisten** (revisi 9) |
+| 39 | Purge snapshot hanya lewat jalur sah (AMD-10, AMD-12) | §4.8 | Dengan flag: baris < 12 bulan, baris tanpa snapshot, hanya satu snapshot dikosongkan, `snapshot_purged_at` tetap null, metadata berubah, purge kedua → ditolak; purge sah diterima; kueri purge M11 pada campuran baris dengan/tanpa snapshot tidak gagal | **Konsisten** (revisi 9) |
+| 40 | Audit memakai konteks mutasi eksplisit (AMD-3) dan pasangan `(op, entity)` sah (AMD-9) | §9, §4.8 | `write_audit` op record tanpa `p_device_id`/`p_mutation_id`/`p_version` ditolak; `user` tanpa JWT ditolak; op sah dengan entity salah ditolak CHECK; batch dua mutasi → audit masing-masing membawa `mutation_id` sendiri | **Konsisten** (revisi 9) |
+| 41 | Volatilitas dan FK (AMD-1, AMD-2, AMD-12) | §4.7, §4.9, §7.2.3 | Katalog: `mutation_hash_v1` `provolatile = 's'`; `hash_v1_verified_server_versions()` bertipe `integer[]`; FK `applied_mutations.family_id` ada, tanpa FK `device_id`; `records.*_by` tanpa FK | **Konsisten** (revisi 9) |
 
 **Ketidakkonsistenan yang ditemukan dan sudah diperbaiki (revisi 1):**
 - celah race K3 (butir 2);
@@ -1567,5 +1722,19 @@ Tidak ada keputusan yang disetujui yang diubah. K20 dikoreksi sesuai arahan pemi
 - vektor emas yang hanya berasal dari `_v1`, sehingga berisiko menjadi pengujian melingkar (butir 32);
 - urutan guard dan istilah hash yang ambigu (butir 30);
 - hanya kanari yang dicocokkan dengan file Git, bukan seluruh himpunan vektor M8 (butir 33).
+
+**Diperbaiki di revisi 9 (review M3):**
+- pull multi-statement yang dapat melewatkan seq, dan seq tidak unik di batas halaman (butir 38, R10);
+- pelanggaran CHECK `records_*` dan input malformed yang memacetkan batch (butir 36);
+- record yang tidak ada tanpa hasil terdefinisi (butir 35);
+- `write_audit` tanpa konteks mutasi eksplisit (butir 40);
+- CHECK yang lolos karena bernilai NULL (butir 37);
+- syarat purge yang terlalu longgar dan predikat purge yang tidak cocok dengan index (butir 39);
+- `noop_identical` dibatalkan atas keputusan owner, menyimpang dari RF-B §5 (butir 34).
+
+**Diperbaiki di finalisasi revisi 9 (§14.11):**
+- pemetaan `owner_recovery` yang masih berstatus interpretasi (butir 40);
+- metadata basis repository, daftar migration, dan nama M2 yang usang;
+- sketsa purge P0V C.3 yang bertentangan dengan syarat 5 trigger §4.8 (butir 39).
 
 Tidak ditemukan ketidakkonsistenan lain antara bagian dokumen ini dan rancangan yang disetujui.
