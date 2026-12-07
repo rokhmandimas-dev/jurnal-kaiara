@@ -64,6 +64,7 @@ Scope: access and RLS, constraints, unique indexes, audit append-only and purge 
 - `871839d6a19526d1a9248757828d2942c6793c9cfa52336af09d425a24ad63fa` is A4.1 revision 9 **final** (after the owner's finalization, §14.11), the file in the repository, and the reference value in `M3-SQL-DRAFT-REPORT.md` §0. It was not stale.
 - A full content comparison of the two files shows differences only in status, metadata, and notes: header status and finalization row, repository basis and migration list, the final M2 name in §11, the `owner_recovery` → `owner_transfer` status (interpretation → owner decision; CHECK content unchanged), the P0V C.3 obsolescence note, and §14.11. **The database design did not change.** No table, column, constraint, index, function, trigger, privilege, RLS, policy, hash contract, or verification procedure differs.
 - **The applied M3 SQL (`27c98677…`) is consistent with both versions.**
+- Documentation correction note (2026-12-06, after commit `270008f`): `871839d6…` above refers to A4.1 revision 9 final **before the fixture-source correction** and remains recorded as a historical hash. The correction only replaced one reference in §7.2.3 rule 6, from "fixture `validation.ts`" to the official fixture `tests/fixtures/record-fixtures.ts`, tested to pass the active validator `src/lib/validation.ts` through `tests/unit/record-fixtures.test.ts`. The M3 contract, the migration SQL (`27c98677…`), and the staging verification results did not change. A4.1 SHA-256 after the correction: `95dd56abad6c1cafae423ba5d08a7c6f3c43c6cc37fb9c5c72bbed473fb3fdd7`.
 
 ## Not completed / boundary
 
@@ -79,3 +80,11 @@ Scope: access and RLS, constraints, unique indexes, audit append-only and purge 
 
 - `supabase/migrations/20261206154842_sync_storage.sql` — exact migration bytes applied to staging (SHA-256 `27c986770d2fc6b069ec50da50cec9f45f86d1e87d79385366ec264f58e6675e`).
 - `supabase/verification/20261206154842_sync_storage.sql` — read-only verification file with server-assigned version in its header (SHA-256 `2edf21eb5c6e0d4efafd3380c064f95290525eec757cd97bb793edf27a7a8762`; delivered in the package as `20261206154842_sync_storage_verification.sql`).
+
+## Addendum 2026-12-07: golden vectors (A4.2 stages 2–4)
+
+This addendum does not change the statements above; they describe the state at the time they were written.
+
+- Golden vectors were created afterwards: `supabase/verification/20261206154842_mutation_hash_v1_golden.sql`, SHA-256 `98f83c0abf237da2dac02d9d8a549f6c8b321041425ba7f6addcc1bc8ca0b257`, N = 32, digest `0a99f0c4c4da54a566b394877b8d5487fec7a861597b24b288e63b92cbb8425f`.
+- Stage 2 and stage 4 on staging (owner-reported): 32/32 match, 0 mismatch, V1–V10 PASS, V6b PASS. Stage 4 ran the file with SHA-256 `98f83c0a…b257` (owner-confirmed), before M4 was applied; the exact time is not known precisely.
+- The file was not in Git when M4 (`20261207033931_media_metadata`) was applied. This is a deviation from the Git ordering in A4.1 §7.2.3 rule 8 and §15 item 31(a). See `docs/cloud-sync/M4-STAGING-COMPLETION-REPORT.md`.

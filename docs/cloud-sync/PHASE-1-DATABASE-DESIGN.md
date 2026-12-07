@@ -1134,7 +1134,7 @@ Setiap respons per mutasi terdiri atas dua bagian:
      - escape string (kutip, backslash, karakter kontrol, emoji/surrogate pair, karakter non-ASCII). `\u0000` ditolak `jsonb`, sehingga **tidak** bisa menjadi vektor emas (gagal V4 di aturan 8). Kasus itu diuji sebagai penolakan, di luar himpunan emas;
      - angka (bulat, desimal, `1` vs `1.0`, eksponen, negatif, nol, angka sangat besar, presisi tinggi);
      - `null`, boolean, array/objek kosong, dan nesting dalam;
-     - semua entity aplikasi dengan data contoh dari fixture `validation.ts`.
+     - semua entity aplikasi dengan data contoh dari fixture resmi `tests/fixtures/record-fixtures.ts`, yang diuji lolos validator aktif `src/lib/validation.ts` melalui `tests/unit/record-fixtures.test.ts`.
    - Vektor ini **tidak pernah dibuat ulang** dari versi PostgreSQL yang lebih baru. Ia menjadi definisi kontrak versi 1.
    - **Upgrade terencana** (dipicu pemilik proyek): sebelum upgrade, `_v1` dijalankan terhadap semua vektor emas di proyek uji atau branch dengan versi tujuan:
      - semua cocok → upgrade boleh dilakukan; setelahnya versi baru didaftarkan lewat aturan 7;

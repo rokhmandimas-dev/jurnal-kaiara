@@ -19,6 +19,8 @@ Catatan hash desain M3: `9b83b6da…` adalah hash dokumen desain M3 revisi 3 saa
 
 Catatan historis A4.1: `8bbb811f2e67f965c2ea371649f0a96b9562311b2c62100508effca498417e4c` adalah A4.1 revisi 9 **sebelum finalisasi** (tercatat di `PHASE-1-REVISION-9-CROSSCHECK.md` §1). `871839d6…` adalah revisi 9 **setelah finalisasi** (§14.11). Selisihnya hanya status, metadata, dan catatan; desain database tidak berubah, dan SQL M3 konsisten dengan kedua versi (lihat Addendum).
 
+Catatan koreksi dokumentasi A4.1 (6 Desember 2026, setelah commit `270008f`): hash `871839d6…` di tabel di atas dan di bagian "Hash A4.1" merujuk pada A4.1 revisi 9 final **sebelum koreksi sumber fixture**, dan tetap dicatat sebagai hash historis. Koreksi itu hanya mengganti satu rujukan di §7.2.3 aturan 6, dari "fixture `validation.ts`" menjadi fixture resmi `tests/fixtures/record-fixtures.ts` yang diuji lolos validator aktif `src/lib/validation.ts` melalui `tests/unit/record-fixtures.test.ts`. Kontrak M3, migration SQL (`27c98677…`), dan hasil verifikasi staging tidak berubah. SHA-256 A4.1 setelah koreksi: `95dd56abad6c1cafae423ba5d08a7c6f3c43c6cc37fb9c5c72bbed473fb3fdd7`.
+
 ## 1. Artefak (nama dan hash setelah integrasi)
 
 | File | Baris | SHA-256 |
@@ -139,6 +141,7 @@ Catatan historis tahap draft: uji staging saat itu belum dilakukan. Uji perilaku
 6. **Temuan dokumentasi (tidak diubah):** header migration M1 merujuk file verifikasi yang tidak ada di repo. Tidak memengaruhi M3.
 7. **Sequence `audit_log_id_seq`:** nilai yang terpakai uji tidak ikut di-rollback (sifat PostgreSQL), jadi id audit pertama di staging bisa > 1. Ini bukan data uji.
 8. **Vektor emas hash v1** belum dibuat (dijadwalkan setelah M3, persetujuan terpisah). H01–H07 hanya menguji kontrak, bukan vektor emas.
+   *Catatan 2026-12-07:* vektor emas kemudian dibuat dan lolos tahap 4 di staging; lihat addendum `M3-STAGING-COMPLETION-REPORT.md` dan `M4-STAGING-COMPLETION-REPORT.md`.
 
 ## 9. Pernyataan
 
