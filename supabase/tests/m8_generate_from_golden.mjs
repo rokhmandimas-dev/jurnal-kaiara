@@ -1,0 +1,14 @@
+import { readFileSync, writeFileSync } from 'node:fs';
+const GOLD = new URL('../verification/', import.meta.url).pathname + '20261206154842_mutation_hash_v1_golden.sql';
+const OUT = process.argv[2];
+const src = readFileSync(GOLD, 'utf8');
+const re = /^    \('(G\d{3})', \$g\$(.*?)\$g\$,\n     '([0-9a-f]{64})'\)/gm;
+const t = [...src.matchAll(re)].map((m) => ({ id: m[1], lit: m[2], hex: m[3], text: m[0] }));
+if (t.length !== 32) throw new Error('expected 32, got ' + t.length);
+const fmt = (xs) => xs.map((x, k) => x.text + (k === xs.length - 1 ? '' : ',')).join('\n');
+const CAN = ['G002', 'G018', 'G024', 'G028', 'G031'];
+const can = CAN.map((id) => t.find((x) => x.id === id));
+const tpl = readFileSync(new URL('./m8_sync_rpc.template.sql', import.meta.url), 'utf8');
+const out = tpl.replace('@@CANARIES@@', () => fmt(can)).replace('@@VECTORS@@', () => fmt(t));
+writeFileSync(OUT, out);
+console.log('wrote', OUT, 'vectors', t.length, 'canaries', can.length);
