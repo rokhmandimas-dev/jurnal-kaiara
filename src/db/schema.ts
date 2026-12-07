@@ -15,7 +15,7 @@ import type {
   VaccineRecord,
 } from '../types';
 import { INITIAL_PROFILE } from './seed';
-import type { OutboxEntry, SyncConflict, SyncMeta, SyncStateRow } from '../lib/sync/types';
+import type { MediaSyncRow, OutboxEntry, SyncConflict, SyncMeta, SyncStateRow } from '../lib/sync/types';
 
 export const DB_NAME = 'jurnal-kaiara';
 /**
@@ -29,7 +29,7 @@ export const DB_NAME = 'jurnal-kaiara';
  *       per record), `syncState` (key-value status sinkron), `syncConflicts` (salinan nilai yang
  *       bertabrakan). Hanya menambah object store; data jurnal tidak diubah.
  */
-export const DB_VERSION = 4;
+export const DB_VERSION = 5;
 
 /** Tabel data (tanpa media) — urutan dipakai juga oleh backup. */
 export const DATA_TABLES = [
@@ -66,6 +66,7 @@ export class JurnalDB extends Dexie {
   syncMeta!: EntityTable<SyncMeta, 'key'>;
   syncState!: EntityTable<SyncStateRow, 'key'>;
   syncConflicts!: EntityTable<SyncConflict, 'id'>;
+  mediaSync!: EntityTable<MediaSyncRow, 'id'>;
 
   constructor(name = DB_NAME) {
     super(name);
@@ -96,6 +97,10 @@ export class JurnalDB extends Dexie {
       syncMeta: 'key',
       syncState: 'key',
       syncConflicts: '++id, key, createdAt',
+    });
+    // v5: status sinkron foto/video (hanya tabel baru).
+    this.version(5).stores({
+      mediaSync: 'id',
     });
 
     // Profil awal hanya dibuat SEKALI saat database pertama kali dibuat.

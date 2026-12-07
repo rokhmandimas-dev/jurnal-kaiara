@@ -8,9 +8,11 @@ import { DATA_TABLES } from '../../db/schema';
 import { newId } from '../id';
 import { SyncEngine, STATE } from '../sync/engine';
 import { getSupabase } from './client';
-import { defaultDeviceLabel, platformName, rpc, supabaseSyncApi } from './rpc';
+import { MediaSyncer } from '../sync/mediaSync';
+import { defaultDeviceLabel, platformName, rpc, supabaseMediaTransport, supabaseSyncApi } from './rpc';
 
 export const engine = new SyncEngine(db, supabaseSyncApi);
+export const mediaSyncer = new MediaSyncer(db, supabaseMediaTransport);
 
 /** Pesan galat yang dipahami orang tua. */
 export function describeCloudError(code: string | undefined): string {
@@ -344,6 +346,13 @@ async function runSync() {
         return;
       }
       await engine.syncOnce();
+      // Foto/video: setelah catatan, supaya metadata media terbaru sudah ditarik.
+      const familyId = await engine.get<string | null>(STATE.familyId, null);
+      const deviceId = await engine.get<string | null>(STATE.deviceId, null);
+      if (familyId && deviceId) {
+        const m = await mediaSyncer.runOnce(familyId, deviceId).catch(() => null);
+        if (m?.more) again = true;
+      }
     } catch (e) {
       const code = (e as { code?: string }).code;
       if (code === 'not_member') await ensureAttached().catch(() => {});
@@ -370,13 +379,16 @@ export function startAutoSync() {
     table.hook('updating', kick);
     table.hook('deleting', kick);
   }
+  // Foto/video baru → unggah juga.
+  db.media.hook('creating', () => requestSync(2000));
   window.addEventListener('online', () => requestSync(500));
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible') requestSync(300);
   });
+  // Saat aplikasi terbuka, periksa perubahan dari HP lain tiap 10 detik.
   setInterval(() => {
     if (document.visibilityState === 'visible') requestSync();
-  }, 30_000);
+  }, 10_000);
   // Kembali dari tautan email (magic link / konfirmasi): muat klien supaya sesi ditukar dari URL.
   if (/[?&]code=|access_token=|error_description=/.test(location.search + location.hash)) void getSupabase();
   // Mulai hanya bila perangkat sudah pernah dihubungkan ke keluarga, supaya pengguna lokal murni

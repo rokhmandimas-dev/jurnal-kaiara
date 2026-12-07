@@ -107,9 +107,10 @@ export class SyncEngine {
    */
   async attach(familyId: string, deviceId: string, deviceLabel: string, userId: string, role: string) {
     const prev = await this.get<string | null>(STATE.familyId, null);
-    await this.db.transaction('rw', [this.db.syncState, this.db.syncMeta, this.db.syncOutbox], async () => {
+    await this.db.transaction('rw', [this.db.syncState, this.db.syncMeta, this.db.syncOutbox, this.db.mediaSync], async () => {
       if (prev !== familyId) {
         await this.db.syncMeta.clear();
+        await this.db.mediaSync.clear();
         await this.set(STATE.cursor, 0);
         await this.set(STATE.members, {});
       }
@@ -188,7 +189,7 @@ export class SyncEngine {
       }
       await this.db.transaction(
         'rw',
-        [...SYNC_ENTITIES.map((e) => this.table(e)), this.db.syncMeta, this.db.syncState, this.db.syncOutbox, this.db.syncConflicts],
+        [...SYNC_ENTITIES.map((e) => this.table(e)), this.db.syncMeta, this.db.syncState, this.db.syncOutbox, this.db.syncConflicts, this.db.mediaSync],
         async () => {
           const members = await this.get<Record<string, Member>>(STATE.members, {});
           for (const c of res.changes) {
@@ -196,6 +197,8 @@ export class SyncEngine {
               if (await this.applyServerRecord(c.entity as SyncEntity, c.id, c.version, c.deleted, c.data)) applied++;
             } else if (c.t === 'member') {
               members[c.user_id] = { user_id: c.user_id, display_name: c.display_name, role: c.role, removed_at: c.removed_at };
+            } else if (c.t === 'media') {
+              await this.applyServerMedia(c as unknown as Record<string, unknown>);
             }
           }
           await this.set(STATE.members, members);
@@ -206,6 +209,22 @@ export class SyncEngine {
       if (!res.has_more) break;
     }
     return applied;
+  }
+
+  /** Simpan metadata media dari server; berkasnya diunduh terpisah oleh MediaSyncer. */
+  private async applyServerMedia(c: Record<string, unknown>) {
+    const id = String(c.media_id);
+    const row = (await this.db.mediaSync.get(id)) ?? { id };
+    row.remote = {
+      kind: String(c.kind),
+      mime: String(c.mime),
+      name: String(c.name ?? ''),
+      size: Number(c.size),
+      createdAt: String(c.created_at),
+      uploadState: c.upload_state as 'pending' | 'uploaded' | 'not_uploadable',
+      storagePath: String(c.storage_path),
+    };
+    await this.db.mediaSync.put(row);
   }
 
   /** Terapkan satu record server ke lokal. Mengembalikan true bila data lokal berubah. */

@@ -19,6 +19,7 @@ import {
   formatPairCode,
   joinWithCode,
   leaveFamily,
+  mediaSyncer,
   normalizePairCode,
   removeMember,
   requestSync,
@@ -321,6 +322,7 @@ function SyncStatusCard() {
   const status = useLiveQuery(() => engine.status(), [], { phase: 'idle' } as SyncStatus);
   const pending = useLiveQuery(() => db.syncOutbox.where('status').equals('pending').count(), [], 0);
   const family = useLiveQuery(() => db.syncState.get(STATE.familyStatus), []);
+  const media = useLiveQuery(() => mediaSyncer.counts(), [], { toUpload: 0, toDownload: 0, failed: 0 });
   const tone = status.phase === 'error' || status.phase === 'paused' ? 'text-clay-600' : 'text-forest-500';
   return (
     <Card className="mb-3">
@@ -352,11 +354,14 @@ function SyncStatusCard() {
       {status.message && status.phase !== 'idle' && status.phase !== 'syncing' && (
         <p className="mt-3 rounded-xl bg-clay-50 p-3 text-sm text-clay-600">{describeCloudError(status.message)}</p>
       )}
-      <p className="mt-3 text-xs text-muted">
-        Foto & video belum ikut tersinkron (penyimpanan media cloud belum aktif). Catatan yang memakai foto tetap terkirim,
-        tetapi fotonya hanya ada di HP yang mengunggahnya.
-      </p>
-    </Card>
+      <p className="mt-3 text-sm" data-testid="media-pending">
+        <span className="text-muted">Foto & video: </span>
+        {media.toUpload + media.toDownload === 0 && media.failed === 0
+          ? <span className="font-semibold">semua sudah tersinkron</span>
+          : <span className="font-semibold">
+              {[media.toUpload && `${media.toUpload} menunggu diunggah`, media.toDownload && `${media.toDownload} menunggu diunduh`, media.failed && `${media.failed} gagal (berkas terlalu besar/rusak)`].filter(Boolean).join(' · ')}
+            </span>}
+      </p>    </Card>
   );
 }
 

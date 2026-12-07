@@ -80,3 +80,24 @@ export interface SyncStatus {
 }
 
 export const keyOf = (entity: SyncEntity, id: string) => `${entity}:${id}`;
+
+/** Status sinkron satu file media (foto/video). Kunci = id media lokal = media_id server. */
+export interface MediaSyncRow {
+  id: string;
+  /** Metadata dari server (pull 't':'media' atau hasil register). */
+  remote?: {
+    kind: string;
+    mime: string;
+    name: string;
+    size: number;
+    createdAt: string;
+    uploadState: 'pending' | 'uploaded' | 'not_uploadable';
+    storagePath: string;
+  };
+  /** SHA-256 berkas lokal (dihitung sekali). */
+  localSha?: string;
+  /** Percobaan gagal berturut-turut dan waktu coba berikutnya (ms epoch). */
+  tries?: number;
+  nextTryAt?: number;
+  error?: string;
+}

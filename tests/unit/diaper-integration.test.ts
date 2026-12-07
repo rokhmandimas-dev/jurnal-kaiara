@@ -102,8 +102,8 @@ describe('migrasi database v2 → v3 (Jurnal Popok)', () => {
     const fresh = new JurnalDB(name);
     await fresh.open();
     // v4 menambah tabel sinkronisasi; migrasi dari v2 tetap mempertahankan semua data.
-    expect(DB_VERSION).toBe(4);
-    expect(fresh.verno).toBe(4);
+    expect(DB_VERSION).toBe(5);
+    expect(fresh.verno).toBe(5);
     expect((await fresh.profile.get('main'))?.fullName).toBe('PROFIL LAMA');
     expect(await fresh.profile.count()).toBe(1);
     expect(await fresh.growth.get('g1')).toMatchObject({ weightKg: 6.5 });
@@ -127,7 +127,7 @@ describe('backup & restore Jurnal Popok', () => {
   it('backup memuat data/diapers.json dengan checksum; format tetap v2', async () => {
     const { blob, manifest } = await createBackup();
     expect(manifest.formatVersion).toBe(2);
-    expect(manifest.dbVersion).toBe(4); // v4: + tabel sinkron (tidak ikut backup)
+    expect(manifest.dbVersion).toBe(5); // v4: + tabel sinkron (tidak ikut backup)
     expect(manifest.counts.diapers).toBe(3);
     expect(manifest.files['data/diapers.json']).toMatch(/^[0-9a-f]{64}$/);
     const z = await JSZip.loadAsync(await blob.arrayBuffer());

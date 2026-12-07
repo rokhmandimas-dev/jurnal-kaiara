@@ -1,4 +1,5 @@
 import type { PullResponse, PushResponse, RpcFail, SyncApi } from '../sync/api';
+import type { MediaRpcResult, MediaTransport } from '../sync/mediaSync';
 import { PROTOCOL_VERSION } from '../sync/api';
 import { getSupabase } from './client';
 
@@ -36,3 +37,37 @@ export function defaultDeviceLabel(): string {
   const p = platformName();
   return p === 'android' ? 'HP Android' : p === 'ios' ? 'iPhone/iPad' : 'Browser';
 }
+
+const MEDIA_BUCKET = 'family-media';
+
+/** Transport media: RPC metadata + Supabase Storage (bucket privat, akses dibatasi policy keanggotaan). */
+export const supabaseMediaTransport: MediaTransport = {
+  register: (a) =>
+    rpc('register_media', {
+      p_family_id: a.familyId, p_device_id: a.deviceId, p_media_id: a.mediaId, p_kind: a.kind, p_mime: a.mime,
+      p_name: a.name, p_size: a.size, p_sha256: a.sha256, p_created_at: a.createdAt,
+    }) as Promise<MediaRpcResult>,
+  confirm: (familyId, deviceId, mediaId) =>
+    rpc('confirm_media_upload', { p_family_id: familyId, p_device_id: deviceId, p_media_id: mediaId }) as Promise<MediaRpcResult>,
+  markNotUploadable: (familyId, deviceId, mediaId, reason) =>
+    rpc('mark_media_not_uploadable', { p_family_id: familyId, p_device_id: deviceId, p_media_id: mediaId, p_reason: reason }) as Promise<MediaRpcResult>,
+  async upload(path, blob, mime) {
+    const sb = await getSupabase();
+    const { error } = await sb.storage.from(MEDIA_BUCKET).upload(path, blob, { contentType: mime, upsert: false, cacheControl: '31536000' });
+    if (!error) return 'ok';
+    const status = (error as { statusCode?: string | number }).statusCode;
+    if (String(status) === '409' || /already exists|Duplicate/i.test(error.message)) return 'exists';
+    if (/fetch|network|Failed to/i.test(error.message)) throw new TypeError(error.message);
+    throw new Error(error.message);
+  },
+  async download(path) {
+    const sb = await getSupabase();
+    const { data, error } = await sb.storage.from(MEDIA_BUCKET).download(path);
+    if (error || !data) {
+      const m = error?.message ?? 'download_failed';
+      if (/fetch|network|Failed to/i.test(m)) throw new TypeError(m);
+      throw new Error(m);
+    }
+    return data;
+  },
+};
