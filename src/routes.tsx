@@ -17,6 +17,7 @@ const SettingsPage = lazy(() => import('./features/settings/SettingsPage'));
 const SleepPage = lazy(() => import('./features/sleep/SleepPage'));
 const StoolPage = lazy(() => import('./features/stool/StoolPage'));
 const DiaperPage = lazy(() => import('./features/diaper/DiaperPage'));
+const CloudPage = lazy(() => import('./features/cloud/CloudPage'));
 
 const s = (el: ReactNode) => <Suspense fallback={<Spinner />}>{el}</Suspense>;
 
@@ -39,6 +40,7 @@ export const routes: RouteObject[] = [
       { path: 'tidur', element: s(<SleepPage />) },
       { path: 'bab', element: s(<StoolPage />) },
       { path: 'popok', element: s(<DiaperPage />) },
+      { path: 'sinkron', element: s(<CloudPage />) },
       { path: '*', element: <RouteError notFound /> },
     ],
   },

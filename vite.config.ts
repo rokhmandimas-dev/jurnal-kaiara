@@ -1,5 +1,5 @@
 /// <reference types="vitest/config" />
-import { defineConfig } from 'vite';
+import { defineConfig, loadEnv, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import { VitePWA } from 'vite-plugin-pwa';
@@ -8,9 +8,29 @@ import { VitePWA } from 'vite-plugin-pwa';
 // build lokal memakai path relatif ('./') agar tetap bisa dibuka dari mana saja.
 const base = process.env.BASE_PATH || './';
 
-export default defineConfig({
+/** Default sama dengan src/lib/cloud/config.ts (project STAGING). */
+const DEFAULT_SUPABASE_URL = 'https://qndvbiwooqaqbsfixrqi.supabase.co';
+
+/**
+ * CSP mengizinkan koneksi keluar HANYA ke origin Supabase yang dikonfigurasi (HTTPS + WSS),
+ * selain 'self'. Tanpa ini klien sinkronisasi diblokir oleh `connect-src 'self'`.
+ */
+function cspConnectSrc(supabaseUrl: string): Plugin {
+  const u = new URL(supabaseUrl);
+  const allowed = `'self' ${u.origin} wss://${u.host}`;
+  return {
+    name: 'kaiara-csp-connect-src',
+    transformIndexHtml(html) {
+      if (!html.includes("connect-src 'self';")) throw new Error('CSP connect-src tidak ditemukan di index.html');
+      return html.replace("connect-src 'self';", `connect-src ${allowed};`);
+    },
+  };
+}
+
+export default defineConfig(({ mode }) => ({
   base,
   plugins: [
+    cspConnectSrc(loadEnv(mode, process.cwd(), 'VITE_').VITE_SUPABASE_URL || DEFAULT_SUPABASE_URL),
     react(),
     tailwindcss(),
     VitePWA({
@@ -56,4 +76,4 @@ export default defineConfig({
     include: ['tests/unit/**/*.test.{ts,tsx}'],
     setupFiles: ['tests/unit/setup.ts'],
   },
-});
+}));

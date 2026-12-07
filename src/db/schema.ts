@@ -15,6 +15,7 @@ import type {
   VaccineRecord,
 } from '../types';
 import { INITIAL_PROFILE } from './seed';
+import type { OutboxEntry, SyncConflict, SyncMeta, SyncStateRow } from '../lib/sync/types';
 
 export const DB_NAME = 'jurnal-kaiara';
 /**
@@ -24,8 +25,11 @@ export const DB_NAME = 'jurnal-kaiara';
  *       data lama tetap utuh karena migrasi hanya menambah object store baru.
  *  v3 — tambah tabel `diapers` (Jurnal Popok). Sama seperti v2: hanya menambah object store,
  *       tanpa fungsi upgrade, tabel & data lama tidak disentuh.
+ *  v4 — tabel sinkronisasi cloud: `syncOutbox` (antrean mutasi), `syncMeta` (versi server terakhir
+ *       per record), `syncState` (key-value status sinkron), `syncConflicts` (salinan nilai yang
+ *       bertabrakan). Hanya menambah object store; data jurnal tidak diubah.
  */
-export const DB_VERSION = 3;
+export const DB_VERSION = 4;
 
 /** Tabel data (tanpa media) — urutan dipakai juga oleh backup. */
 export const DATA_TABLES = [
@@ -58,6 +62,10 @@ export class JurnalDB extends Dexie {
   sleep!: EntityTable<SleepSession, 'id'>;
   stools!: EntityTable<StoolRecord, 'id'>;
   diapers!: EntityTable<DiaperChange, 'id'>;
+  syncOutbox!: EntityTable<OutboxEntry, 'mutationId'>;
+  syncMeta!: EntityTable<SyncMeta, 'key'>;
+  syncState!: EntityTable<SyncStateRow, 'key'>;
+  syncConflicts!: EntityTable<SyncConflict, 'id'>;
 
   constructor(name = DB_NAME) {
     super(name);
@@ -81,6 +89,13 @@ export class JurnalDB extends Dexie {
     // v3: Jurnal Popok (hanya tabel baru).
     this.version(3).stores({
       diapers: 'id, changedAt',
+    });
+    // v4: tabel sinkronisasi cloud (hanya tabel baru).
+    this.version(4).stores({
+      syncOutbox: 'mutationId, clientSeq, key, status',
+      syncMeta: 'key',
+      syncState: 'key',
+      syncConflicts: '++id, key, createdAt',
     });
 
     // Profil awal hanya dibuat SEKALI saat database pertama kali dibuat.

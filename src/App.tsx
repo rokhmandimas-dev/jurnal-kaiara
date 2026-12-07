@@ -7,6 +7,7 @@ import { Spinner } from './components/ui/Spinner';
 import { DatabaseErrorScreen } from './components/layout/DatabaseErrorScreen';
 import { requestPersistentStorage } from './lib/storage';
 import { isStandalone } from './hooks/useInstallPrompt';
+import { startAutoSync } from './lib/cloud/service';
 
 const router = createHashRouter(routes);
 
@@ -15,6 +16,7 @@ export function App() {
   useEffect(() => {
     openDatabase().then((s) => {
       setStatus(s);
+      if (s.ok) startAutoSync();
       // Saat dipasang sebagai aplikasi, minta agar data tidak dihapus otomatis oleh browser.
       if (s.ok && isStandalone()) requestPersistentStorage().catch(() => {});
     });
