@@ -31,6 +31,10 @@ export function describeCloudError(code: string | undefined): string {
     family_archived: 'Keluarga ini sudah diarsipkan.',
     not_member: 'Akun ini bukan lagi anggota keluarga.',
     network: 'Tidak dapat terhubung ke server. Perubahan disimpan dan akan dikirim saat online.',
+    code_invalid: 'Kode salah, sudah dipakai, atau kedaluwarsa. Minta kode baru dari HP yang sudah terhubung.',
+    owner_has_members: 'HP ini pemilik keluarga yang masih punya anggota lain, jadi tidak bisa pindah ke keluarga lain.',
+    anonymous_disabled: 'Sinkron tanpa akun belum diaktifkan di server. (Admin: aktifkan "Allow anonymous sign-ins" di Supabase Auth.)',
+    device_retired: 'Perangkat ini sudah dinonaktifkan. Hubungkan ulang dengan kode baru.',
     invalid_argument: 'Isian tidak valid.',
   };
   return (code && map[code]) || `Terjadi galat (${code ?? 'tidak diketahui'}).`;
@@ -73,11 +77,25 @@ export async function signOut() {
   await engine.detach();
 }
 
+/**
+ * Sesi untuk sinkronisasi. Bila belum ada sesi (tidak memakai email), dibuat sesi anonim:
+ * identitas HP ini di server, disimpan di perangkat. Sesi email lama tetap dipakai bila ada.
+ */
+export async function ensureSession(): Promise<Session> {
+  const sb = await getSupabase();
+  const current = (await sb.auth.getSession()).data.session;
+  if (current) return current;
+  const { data, error } = await sb.auth.signInAnonymously();
+  if (error || !data.session) throw new Error(authMessage(error?.message ?? 'no session'));
+  return data.session;
+}
+
 function redirectUrl() {
   return `${location.origin}${location.pathname}`;
 }
 
 function authMessage(m: string): string {
+  if (/Anonymous sign-ins are disabled/i.test(m)) return describeCloudError('anonymous_disabled');
   if (/Invalid login credentials/i.test(m)) return 'Email atau kata sandi salah.';
   if (/Email not confirmed/i.test(m)) return 'Email belum dikonfirmasi. Buka tautan konfirmasi di email Anda.';
   if (/rate limit/i.test(m)) return 'Terlalu banyak permintaan email. Tunggu beberapa saat.';
@@ -197,6 +215,69 @@ async function joinFamilyInner(code: string, displayName: string): Promise<void>
   if (!r.ok) throw new Error(describeCloudError(r.code));
   await engine.attach(r.family_id, deviceId, label, session.user.id, 'member');
   requestSync();
+}
+
+/** HP pertama: membuat keluarga (tanpa email) lalu sinkronisasi dimulai. */
+export function startSync(displayName: string): Promise<void> {
+  return serialized(async () => {
+    const session = await ensureSession();
+    const deviceId = newId();
+    const label = defaultDeviceLabel();
+    const r = await rpc<{ family_id: string }>('create_family', {
+      p_name: 'Keluarga Kaiara', p_display_name: displayName.trim(), p_device_id: deviceId, p_device_label: label, p_platform: platformName(),
+    });
+    if (!r.ok) throw new Error(describeCloudError(r.code));
+    await engine.attach(r.family_id, deviceId, label, session.user.id, 'owner');
+    requestSync();
+  });
+}
+
+/** Kode pasangan 8 karakter, sekali pakai, berlaku 30 menit. Semua anggota boleh membuat. */
+export async function createPairCode(familyId: string): Promise<{ code: string; expiresAt: string }> {
+  const r = await rpc<{ code: string; expires_at: string }>('create_pair_code', { p_family_id: familyId, p_ttl_minutes: 30 });
+  if (!r.ok) throw new Error(describeCloudError(r.code));
+  return { code: r.code, expiresAt: r.expires_at };
+}
+
+/** Normalisasi kode yang diketik: huruf besar, tanpa spasi/tanda hubung. */
+export function normalizePairCode(input: string): string {
+  return input.toUpperCase().replace(/[^A-Z0-9]/g, '');
+}
+
+export function formatPairCode(code: string): string {
+  const c = normalizePairCode(code);
+  return c.length > 4 ? `${c.slice(0, 4)}-${c.slice(4)}` : c;
+}
+
+export interface JoinResult {
+  archivedOldFamily: boolean;
+  leftOldFamily: boolean;
+}
+
+/**
+ * HP kedua: bergabung dengan kode. Bila HP ini masih satu-satunya anggota keluarga lain,
+ * keluarga lama diarsipkan di server (tidak dihapus). Data jurnal di HP tetap ada dan ikut
+ * diunggah ke keluarga baru; profil anak mengikuti keluarga baru (salinan lama disimpan).
+ */
+export function joinWithCode(code: string, displayName: string): Promise<JoinResult> {
+  return serialized(async () => {
+    const session = await ensureSession();
+    const deviceId = newId();
+    const label = defaultDeviceLabel();
+    const r = await rpc<{ family_id: string; role: 'owner' | 'member'; archived_family_id: string | null; left_family_id: string | null }>(
+      'join_with_pair_code',
+      { p_code: normalizePairCode(code), p_display_name: displayName.trim(), p_device_id: deviceId, p_device_label: label, p_platform: platformName() },
+    );
+    if (!r.ok) {
+      const extra = r.code === 'cooldown' && (r as { retry_after?: number }).retry_after
+        ? ` (coba lagi dalam ${Math.ceil(((r as { retry_after?: number }).retry_after ?? 60) / 60)} menit)`
+        : '';
+      throw new Error(describeCloudError(r.code) + extra);
+    }
+    await engine.attach(r.family_id, deviceId, label, session.user.id, r.role);
+    requestSync();
+    return { archivedOldFamily: !!r.archived_family_id, leftOldFamily: !!r.left_family_id };
+  });
 }
 
 export async function createInvitation(familyId: string, email: string) {

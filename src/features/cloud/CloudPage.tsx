@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import type { Session } from '@supabase/supabase-js';
-import { Cloud, CloudOff, Copy, LogOut, RefreshCw, Share2, ShieldAlert, UserPlus, Users } from 'lucide-react';
+import { ArrowRightLeft, Cloud, CloudOff, Copy, KeyRound, LogOut, RefreshCw, Share2, ShieldAlert, Smartphone, Users } from 'lucide-react';
 import { PageHeader } from '../../components/layout/PageHeader';
 import { Card, CardHeader } from '../../components/ui/Card';
 import { Button } from '../../components/ui/Button';
@@ -12,23 +12,22 @@ import { db } from '../../db';
 import { getSupabase } from '../../lib/cloud/client';
 import { CLOUD_ENV_LABEL } from '../../lib/cloud/config';
 import {
-  createFamily,
-  createInvitation,
+  createPairCode,
   describeCloudError,
   engine,
   ensureAttached,
-  joinFamily,
+  formatPairCode,
+  joinWithCode,
   leaveFamily,
-  listInvitations,
+  normalizePairCode,
   removeMember,
   requestSync,
-  revokeInvitation,
   sendEmailCode,
   signInWithPassword,
   signOut,
   signUpWithPassword,
+  startSync,
   verifyEmailCode,
-  type Invitation,
   type Membership,
 } from '../../lib/cloud/service';
 import { STATE } from '../../lib/sync/engine';
@@ -120,9 +119,9 @@ export default function CloudPage() {
         </Card>
       )}
       {session === undefined || (session && membership === undefined) ? (
-        <Spinner label="Memeriksa akun…" />
+        <Spinner label="Memeriksa sinkronisasi…" />
       ) : !session ? (
-        <AuthCard />
+        <StartCard onDone={refresh} showEmailLogin />
       ) : (
         <>
           <AccountCard session={session} />
@@ -134,7 +133,7 @@ export default function CloudPage() {
               </button>
             </Card>
           )}
-          {membership ? <FamilyView membership={membership} onChanged={refresh} /> : !loadError && <NoFamily onDone={refresh} />}
+          {membership ? <FamilyView membership={membership} onChanged={refresh} /> : !loadError && <StartCard onDone={refresh} />}
         </>
       )}
     </>
@@ -153,11 +152,8 @@ function AuthCard() {
 
   return (
     <Card>
-      <CardHeader title="Masuk akun orang tua" icon={<Cloud />} />
-      <p className="mb-4 text-sm text-muted">
-        Ayah dan Ibu masing-masing memakai akun sendiri. Setelah tergabung dalam satu keluarga, catatan jurnal tersinkron di
-        kedua HP.
-      </p>
+      <CardHeader title="Masuk dengan akun email lama" icon={<Cloud />} />
+      <p className="mb-4 text-sm text-muted">Hanya untuk HP yang dulu sudah memakai email. HP baru cukup memakai kode di atas.</p>
       <div className="mb-4 flex gap-2">
         <Button size="sm" variant={mode === 'password' ? 'primary' : 'secondary'} onClick={() => setMode('password')}>
           Email & kata sandi
@@ -219,8 +215,8 @@ function AccountCard({ session }: { session: Session }) {
   return (
     <Card className="mb-3 flex items-center gap-3">
       <div className="min-w-0 flex-1">
-        <p className="text-xs text-muted">Masuk sebagai</p>
-        <p className="truncate font-semibold">{session.user.email}</p>
+        <p className="text-xs text-muted">{session.user.email ? 'Masuk sebagai' : 'HP ini'}</p>
+        <p className="truncate font-semibold">{session.user.email || 'Terhubung tanpa akun email'}</p>
       </div>
       <Button
         size="sm"
@@ -228,51 +224,81 @@ function AccountCard({ session }: { session: Session }) {
         icon={<LogOut size={16} />}
         disabled={busy}
         onClick={() => {
-          if (pending > 0 && !confirm(`${pending} perubahan belum terkirim. Perubahan tetap tersimpan di perangkat dan dikirim saat masuk lagi. Keluar sekarang?`)) return;
-          void run(signOut, 'Anda telah keluar. Data jurnal tetap ada di perangkat ini.');
+          const warn = session.user.email
+            ? 'Keluar dari akun?'
+            : 'Putuskan sinkron di HP ini? Untuk menghubungkan lagi Anda perlu kode baru dari HP lain.';
+          const extra = pending > 0 ? `\n${pending} perubahan belum terkirim (tetap tersimpan di HP ini).` : '';
+          if (!confirm(warn + extra)) return;
+          void run(signOut, 'Sinkron di HP ini dihentikan. Data jurnal tetap ada di perangkat ini.');
         }}
       >
-        Keluar
+        {session.user.email ? 'Keluar' : 'Putuskan'}
       </Button>
     </Card>
   );
 }
 
 // ------------------------------------------------------------------ family
-function NoFamily({ onDone }: { onDone: () => Promise<void> }) {
+function StartCard({ onDone, showEmailLogin = false }: { onDone: () => Promise<void>; showEmailLogin?: boolean }) {
   const { busy, run } = useBusy();
-  const [familyName, setFamilyName] = useState('Keluarga Kaiara');
   const [displayName, setDisplayName] = useState('');
   const [code, setCode] = useState('');
+  const codeOk = normalizePairCode(code).length === 8;
   return (
     <>
       <Card className="mb-3">
-        <CardHeader title="Buat keluarga baru" icon={<Users />} />
+        <CardHeader title="Sinkronkan dua HP" icon={<Smartphone />} />
         <p className="mb-3 text-sm text-muted">
-          Untuk orang tua pertama. Semua catatan yang sudah ada di HP ini akan diunggah ke keluarga.
+          Tanpa email dan kata sandi. HP pertama membuat kode, HP kedua memasukkan kode itu. Setelah terhubung, keduanya bisa
+          mencatat, mengedit, dan menghapus, dan perubahan muncul di HP lain.
         </p>
+        <Input label="Nama Anda (terlihat di HP lain)" placeholder="mis. Ayah atau Ibu" value={displayName} onChange={setDisplayName} />
+      </Card>
+      <Card className="mb-3">
+        <CardHeader title="Saya punya kode dari HP lain" icon={<KeyRound />} />
         <div className="space-y-3">
-          <Input label="Nama keluarga" value={familyName} onChange={setFamilyName} />
-          <Input label="Nama Anda (terlihat anggota lain)" placeholder="mis. Ayah" value={displayName} onChange={setDisplayName} />
-          <Button disabled={busy || !familyName.trim() || !displayName.trim()} onClick={() => run(async () => { await createFamily(familyName, displayName); await onDone(); }, 'Keluarga dibuat. Sinkronisasi dimulai.')}>
-            Buat keluarga
+          <Input label="Kode (8 karakter)" placeholder="XXXX-XXXX" value={code} onChange={(v) => setCode(formatPairCode(v).slice(0, 9))} />
+          <Button
+            disabled={busy || !codeOk || !displayName.trim()}
+            onClick={() =>
+              run(async () => {
+                await joinWithCode(code, displayName);
+                await onDone();
+              }, 'Terhubung! Mengambil data dari HP lain…')
+            }
+          >
+            Hubungkan
           </Button>
+          {!displayName.trim() && <p className="text-xs text-muted">Isi nama Anda dulu.</p>}
         </div>
       </Card>
-      <Card>
-        <CardHeader title="Gabung dengan kode undangan" icon={<UserPlus />} />
+      <Card className="mb-3">
+        <CardHeader title="Ini HP pertama" icon={<Users />} />
         <p className="mb-3 text-sm text-muted">
-          Untuk orang tua kedua. Minta kode dari pemilik keluarga. Anda harus masuk dengan email yang diundang. Profil anak
-          akan mengikuti data keluarga.
+          Catatan yang sudah ada di HP ini menjadi data bersama. Setelah itu buat kode untuk HP kedua. Jangan pilih ini bila HP
+          lain sudah terhubung, minta kodenya saja.
         </p>
-        <div className="space-y-3">
-          <Input label="Kode undangan" placeholder="26 karakter" value={code} onChange={setCode} />
-          <Input label="Nama Anda (terlihat anggota lain)" placeholder="mis. Ibu" value={displayName} onChange={setDisplayName} />
-          <Button disabled={busy || code.trim().length < 20 || !displayName.trim()} onClick={() => run(async () => { await joinFamily(code, displayName); await onDone(); }, 'Berhasil bergabung. Mengambil data keluarga…')}>
-            Gabung
-          </Button>
-        </div>
+        <Button
+          variant="secondary"
+          disabled={busy || !displayName.trim()}
+          onClick={() =>
+            run(async () => {
+              await startSync(displayName);
+              await onDone();
+            }, 'Sinkron aktif. Buat kode untuk HP kedua.')
+          }
+        >
+          Mulai sinkron di HP ini
+        </Button>
       </Card>
+      {showEmailLogin && (
+        <details className="mb-3">
+          <summary className="cursor-pointer px-1 text-sm text-muted">Dulu memakai akun email?</summary>
+          <div className="mt-2">
+            <AuthCard />
+          </div>
+        </details>
+      )}
     </>
   );
 }
@@ -283,8 +309,9 @@ function FamilyView({ membership, onChanged }: { membership: Membership; onChang
       <SyncStatusCard />
       <ConflictsCard />
       <RejectedCard />
+      <PairCard familyId={membership.familyId} />
       <MembersCard membership={membership} />
-      {membership.role === 'owner' && <InviteCard familyId={membership.familyId} />}
+      <SwitchFamilyCard onChanged={onChanged} />
       <LeaveCard membership={membership} onChanged={onChanged} />
     </>
   );
@@ -436,71 +463,89 @@ function MembersCard({ membership }: { membership: Membership }) {
   );
 }
 
-function InviteCard({ familyId }: { familyId: string }) {
+function PairCard({ familyId }: { familyId: string }) {
   const toast = useToast();
   const { busy, run } = useBusy();
-  const [email, setEmail] = useState('');
-  const [created, setCreated] = useState<{ code: string; email: string } | null>(null);
-  const [invites, setInvites] = useState<Invitation[]>([]);
-  const load = useCallback(() => listInvitations(familyId).then(setInvites).catch(() => {}), [familyId]);
-  useEffect(() => {
-    void load();
-  }, [load]);
-  const pretty = created ? created.code.replace(/(.{5})/g, '$1-').replace(/-$/, '') : '';
+  const [created, setCreated] = useState<{ code: string; expiresAt: string } | null>(null);
+  const pretty = created ? formatPairCode(created.code) : '';
+  const until = created ? new Date(created.expiresAt).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) : '';
   const message = created
-    ? `Kode undangan Jurnal Kaiara: ${pretty}\nBuka aplikasi → Lainnya → Sinkronisasi Keluarga → masuk dengan email ${created.email} → Gabung. Berlaku 72 jam.`
+    ? `Kode sinkron Jurnal Kaiara: ${pretty}\nBuka aplikasi → Lainnya → Sinkronisasi Keluarga → "Saya punya kode". Berlaku sampai pukul ${until}.`
     : '';
   return (
     <Card className="mb-3">
-      <CardHeader title="Undang orang tua lain" icon={<UserPlus />} />
-      <div className="space-y-3">
-        <Input label="Email yang diundang" type="email" inputMode="email" value={email} onChange={setEmail} />
-        <Button
-          disabled={busy || !email.includes('@')}
-          onClick={() =>
-            run(async () => {
-              const r = await createInvitation(familyId, email);
-              setCreated({ code: r.code, email: email.trim().toLowerCase() });
-              setEmail('');
-              await load();
-            })
-          }
-        >
-          Buat kode undangan
-        </Button>
-        {created && (
-          <div className="rounded-xl bg-gold-100 p-3 text-sm text-forest-600">
-            <p>Kode untuk {created.email} (hanya ditampilkan sekali):</p>
-            <p className="my-2 select-all break-all font-mono text-base font-bold" data-testid="invite-code">{pretty}</p>
-            <div className="flex gap-2">
-              <Button size="sm" variant="secondary" icon={<Copy size={14} />} onClick={() => navigator.clipboard?.writeText(message).then(() => toast('Disalin.'))}>
-                Salin
+      <CardHeader title="Hubungkan HP lain" icon={<Smartphone />} />
+      <p className="mb-3 text-sm text-muted">Buat kode, lalu ketik kode itu di HP yang mau dihubungkan. Kode sekali pakai, berlaku 30 menit.</p>
+      <Button
+        disabled={busy}
+        onClick={() =>
+          run(async () => {
+            setCreated(await createPairCode(familyId));
+          })
+        }
+      >
+        {created ? 'Buat kode baru' : 'Buat kode'}
+      </Button>
+      {created && (
+        <div className="mt-3 rounded-xl bg-gold-100 p-3 text-center text-forest-600">
+          <p className="select-all font-mono text-3xl font-bold tracking-widest" data-testid="pair-code">{pretty}</p>
+          <p className="mt-1 text-xs">Berlaku sampai pukul {until}</p>
+          <div className="mt-3 flex justify-center gap-2">
+            <Button size="sm" variant="secondary" icon={<Copy size={14} />} onClick={() => navigator.clipboard?.writeText(created.code).then(() => toast('Kode disalin.'))}>
+              Salin
+            </Button>
+            {'share' in navigator && (
+              <Button size="sm" variant="secondary" icon={<Share2 size={14} />} onClick={() => navigator.share({ text: message }).catch(() => {})}>
+                Bagikan
               </Button>
-              {'share' in navigator && (
-                <Button size="sm" variant="secondary" icon={<Share2 size={14} />} onClick={() => navigator.share({ text: message }).catch(() => {})}>
-                  Bagikan
-                </Button>
-              )}
-            </div>
+            )}
           </div>
-        )}
-        {invites.length > 0 && (
-          <ul className="space-y-2 text-sm">
-            {invites.map((i) => (
-              <li key={i.invitation_id} className="flex items-center gap-2">
-                <span className="min-w-0 flex-1 truncate">{i.invited_email}</span>
-                <span className="text-xs text-muted">
-                  {{ active: 'aktif', accepted: `diterima${i.accepted_by ? ` (${i.accepted_by})` : ''}`, revoked: 'dibatalkan', expired: 'kedaluwarsa' }[i.status]}
-                </span>
-                {i.status === 'active' && (
-                  <Button size="sm" variant="ghost" onClick={() => run(async () => { await revokeInvitation(i.invitation_id); await load(); }, 'Undangan dibatalkan.')}>
-                    Batalkan
-                  </Button>
-                )}
-              </li>
-            ))}
-          </ul>
-        )}
+        </div>
+      )}
+    </Card>
+  );
+}
+
+function SwitchFamilyCard({ onChanged }: { onChanged: () => Promise<void> }) {
+  const { busy, run } = useBusy();
+  const [open, setOpen] = useState(false);
+  const [code, setCode] = useState('');
+  const [displayName, setDisplayName] = useState('');
+  if (!open) {
+    return (
+      <button type="button" className="mb-3 flex w-full items-center gap-2 px-1 text-left text-sm text-muted underline" onClick={() => setOpen(true)}>
+        <ArrowRightLeft size={14} /> Punya kode dari HP lain? Pindah ke data HP tersebut
+      </button>
+    );
+  }
+  return (
+    <Card className="mb-3">
+      <CardHeader title="Pindah dengan kode" icon={<ArrowRightLeft />} />
+      <p className="mb-3 text-sm text-muted">
+        HP ini akan bergabung dengan HP yang membuat kode. Catatan di HP ini tidak dihapus dan ikut digabung. Profil anak mengikuti
+        data HP lain (versi HP ini disimpan dan bisa dipulihkan). Bila HP ini satu-satunya anggota keluarga sekarang, keluarga lama
+        diarsipkan di server, tidak dihapus.
+      </p>
+      <div className="space-y-3">
+        <Input label="Kode (8 karakter)" placeholder="XXXX-XXXX" value={code} onChange={(v) => setCode(formatPairCode(v).slice(0, 9))} />
+        <Input label="Nama Anda (terlihat di HP lain)" placeholder="mis. Ibu" value={displayName} onChange={setDisplayName} />
+        <div className="flex gap-2">
+          <Button
+            disabled={busy || normalizePairCode(code).length !== 8 || !displayName.trim()}
+            onClick={() =>
+              run(async () => {
+                await joinWithCode(code, displayName);
+                setOpen(false);
+                await onChanged();
+              }, 'Terhubung! Mengambil data dari HP lain…')
+            }
+          >
+            Pindah & hubungkan
+          </Button>
+          <Button variant="ghost" onClick={() => setOpen(false)}>
+            Batal
+          </Button>
+        </div>
       </div>
     </Card>
   );

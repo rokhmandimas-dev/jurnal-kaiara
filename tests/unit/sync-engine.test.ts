@@ -167,6 +167,46 @@ describe('SyncEngine (two devices, fake server)', () => {
     expect(server.records.get('growth:g1')?.data).toBeNull();
   });
 
+  it('phone that already synced its own family can switch: local data is merged, profile follows the new family', async () => {
+    // Ayah: keluarga bersama (server utama)
+    const ayah = await device(server, 'ayah');
+    await ayah.db.profile.update('main', { nickname: 'Kaiara (Ayah)', updatedAt: '2026-12-02T00:00:00.000Z' });
+    await ayah.db.growth.put(growth('g1', 7.1));
+    await ayah.engine.syncOnce();
+
+    // Ibu: sebelumnya sinkron ke keluarganya sendiri (server lain)
+    const own = new FakeServer();
+    const db = new JurnalDB(`sync-test-ibu-own-${++n}`);
+    await db.open();
+    const ownEngine = new SyncEngine(db, own.api());
+    const oldDevice = crypto.randomUUID();
+    own.devices.add(oldDevice);
+    await ownEngine.attach('fam-ibu', oldDevice, 'ibu', 'user-ibu', 'owner');
+    await db.profile.update('main', { nickname: 'Kaiara (Ibu)', updatedAt: '2026-12-03T00:00:00.000Z' });
+    await db.sleep.put({ id: 's1', startAt: stamp, endAt: '2026-12-01T02:00:00.000Z', type: 'malam', createdAt: stamp, updatedAt: stamp });
+    await ownEngine.syncOnce();
+    expect(own.records.has('sleep:s1')).toBe(true);
+
+    // Ibu memasukkan kode → HP pindah ke keluarga Ayah
+    const engine = new SyncEngine(db, server.api());
+    const newDevice = crypto.randomUUID();
+    server.devices.add(newDevice);
+    await engine.attach('fam-1', newDevice, 'ibu', 'user-ibu', 'member');
+    await engine.syncOnce();
+
+    expect(await db.growth.get('g1')).toMatchObject({ weightKg: 7.1 }); // data Ayah masuk
+    expect(await db.sleep.get('s1')).toBeTruthy(); // data Ibu tidak hilang
+    expect(server.records.has('sleep:s1')).toBe(true); // ... dan ikut diunggah
+    expect((await db.profile.get('main'))?.nickname).toBe('Kaiara (Ayah)');
+    const [copy] = await db.syncConflicts.toArray();
+    expect(copy).toMatchObject({ kind: 'replaced_on_join', entity: 'profile' });
+    expect((copy.localRecord as { nickname: string }).nickname).toBe('Kaiara (Ibu)');
+    expect(await engine.pendingCount()).toBe(0);
+
+    await ayah.engine.syncOnce();
+    expect(await ayah.db.sleep.get('s1')).toBeTruthy(); // dua arah
+  });
+
   it('offline edits are queued and sent once back online', async () => {
     const ayah = await device(server, 'ayah');
     await ayah.engine.syncOnce();
